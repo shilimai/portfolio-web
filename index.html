@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive & Spatial Works Portfolio</title>
+<style>
+  :root {
+    --bg-main: #0b0d12;
+    --bg-card: #141822;
+    --bg-modal: #181d2a;
+    --text-main: #f0f4f8;
+    --text-sub: #94a3b8;
+    --accent-cyan: #00e5ff;
+    --accent-purple: #b565ff;
+    --accent-pink: #ff4d8d;
+    --border-glass: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(11, 13, 18, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  nav a {
+    color: var(--text-sub);
+    text-decoration: none;
+    margin-left: 24px;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+  }
+
+  nav a:hover {
+    color: var(--accent-cyan);
+  }
+
+  /* Hero Section */
+  .hero {
+    padding: 140px 5% 80px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 20%, rgba(0, 229, 255, 0.12) 0%, rgba(11, 13, 18, 0) 60%);
+  }
+
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  .hero p {
+    color: var(--text-sub);
+    max-width: 640px;
+    margin: 0 auto 32px;
+    font-size: 1rem;
+  }
+
+  /* Filter Tabs */
+  .filter-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 48px;
+    padding: 0 5%;
+  }
+
+  .filter-btn {
+    background: var(--bg-card);
+    color: var(--text-sub);
+    border: 1px solid var(--border-glass);
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-main);
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(181, 101, 255, 0.2));
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  }
+
+  /* Works Grid */
+  .works-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 5% 100px;
+  }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 28px;
+  }
+
+  .work-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0, 229, 255, 0.5);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.15);
+  }
+
+  .card-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #1e2433;
+    overflow: hidden;
+  }
+
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .work-card:hover .card-thumb img {
+    transform: scale(1.06);
+  }
+
+  /* Fallback placeholder if image not found */
+  .img-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a2030, #252d42);
+    color: var(--text-sub);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 16px;
+  }
+
+  .category-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(11, 13, 18, 0.8);
+    backdrop-filter: blur(6px);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .card-body {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-catch {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+    margin-bottom: 16px;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--accent-cyan);
+    border-top: 1px solid var(--border-glass);
+    padding-top: 12px;
+  }
+
+  /* About Section */
+  .about-section {
+    max-width: 900px;
+    margin: 0 auto 100px;
+    padding: 40px 5%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    text-align: center;
+  }
+
+  .about-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+  }
+
+  .about-section p {
+    color: var(--text-sub);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+
+  .skill-tags {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .skill-tag {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-sub);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border-glass);
+  }
+
+  /* Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 10, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-content {
+    background: var(--bg-modal);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 20px;
+    max-width: 840px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 32px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: var(--text-main);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    z-index: 10;
+  }
+
+  .modal-close:hover {
+    background: var(--accent-pink);
+  }
+
+  .modal-header {
+    margin-bottom: 24px;
+  }
+
+  .modal-cat {
+    color: var(--accent-cyan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .modal-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .modal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-tag {
+    font-size: 0.78rem;
+    color: var(--accent-purple);
+    background: rgba(181, 101, 255, 0.12);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  /* Interactive SVG Diagram Container */
+  .anim-stage {
+    background: #0d1017;
+    border: 1px solid var(--border-glass);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .anim-label {
+    font-size: 0.8rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    display: block;
+    font-weight: 600;
+  }
+
+  .anim-stage svg {
+    width: 100%;
+    max-width: 520px;
+    height: 150px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  /* 3-Step Flow */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .flow-step {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 14px;
+    position: relative;
+  }
+
+  .flow-step-num {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .flow-step-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Modal Images */
+  .modal-images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .modal-images.single {
+    grid-template-columns: 1fr;
+  }
+
+  @media (max-width: 640px) {
+    .modal-images {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .modal-images img {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    object-fit: cover;
+    max-height: 280px;
+  }
+
+  .modal-desc {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    white-space: pre-line;
+  }
+
+  .modal-nav {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-glass);
+    padding-top: 16px;
+  }
+
+  .nav-work-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-glass);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .nav-work-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+  }
+
+  /* SVG Keyframe Animations */
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.4; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(15px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-25px); opacity: 0; }
+  }
+  @keyframes dropDown {
+    0% { transform: translateY(-30px); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: translateY(25px); opacity: 0; }
+  }
+  @keyframes slideX {
+    0%, 100% { transform: translateX(-25px); }
+    50% { transform: translateX(25px); }
+  }
+  @keyframes clapLeft {
+    0%, 100% { transform: translateX(-18px); }
+    45%, 55% { transform: translateX(-2px); }
+  }
+  @keyframes clapRight {
+    0%, 100% { transform: translateX(18px); }
+    45%, 55% { transform: translateX(2px); }
+  }
+  @keyframes sceneSwitch {
+    0%, 40% { opacity: 1; }
+    50%, 90% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes sceneSwitchAlt {
+    0%, 40% { opacity: 0; }
+    50%, 90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes waveExpand {
+    0% { r: 6; opacity: 1; }
+    100% { r: 28; opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SPATIAL &amp; xR WORKS</div>
+  <nav>
+    <a href="#works">Works (9)</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>現実とデジタルが交差する<br>9つの体験型コンテンツ</h1>
+  <p>空間投影・センサー認識・MR（複合現実）技術を掛け合わせ、人の動きや声、モノに反応して空間そのものが変化するインタラクティブ作品集です。</p>
+</section>
+
+<section id="works" class="works-section">
+  <div class="filter-container">
+    <button class="filter-btn active" data-filter="all">すべて (9)</button>
+    <button class="filter-btn" data-filter="space">空間・視覚の拡張 (4)</button>
+    <button class="filter-btn" data-filter="body">身体・ジェスチャー (4)</button>
+    <button class="filter-btn" data-filter="physical">モノ・フィジカル連動 (1)</button>
+  </div>
+
+  <div class="works-grid" id="worksGrid">
+    <!-- Cards will be injected by JavaScript -->
+  </div>
+</section>
+
+<section id="about" class="about-section">
+  <h2>制作テーマと技術スタック</h2>
+  <p>画面の中だけで完結する映像ではなく、「現実の空間に人が入り込み、直感的に作用できる体験」をテーマに制作を行っています。プロジェクション演出からMeta Quest 3を用いたMRアプリまで、多様なインターフェースの実装に取り組んでいます。</p>
+  <div class="skill-tags">
+    <span class="skill-tag">Unity / C#</span>
+    <span class="skill-tag">Meta Quest 3 (MR / Passthrough)</span>
+    <span class="skill-tag">TouchDesigner</span>
+    <span class="skill-tag">VIVE Tracker</span>
+    <span class="skill-tag">Polid Screen (透明スクリーン)</span>
+    <span class="skill-tag">画像認識 / QRトラッキング</span>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 Interactive &amp; Spatial Works Portfolio
+</footer>
+
+<!-- Modal -->
+<div class="modal-overlay" id="workModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeModal" aria-label="閉じる">&times;</button>
+    <div class="modal-header">
+      <span class="modal-cat" id="mCategory"></span>
+      <h2 class="modal-title" id="mTitle"></h2>
+      <div class="modal-tags" id="mTags"></div>
+    </div>
+
+    <div class="anim-stage">
+      <span class="anim-label">INTERACTION MECHANISM（体験の仕組みアニメーション）</span>
+      <div id="mSvgContainer"></div>
+    </div>
+
+    <div class="flow-grid">
+      <div class="flow-step">
+        <span class="flow-step-num">STEP 1：ユーザーの動き</span>
+        <div class="flow-step-text" id="mStep1"></div>
+      </div>
+      <div class="flow-step">
+        <span class="flow-step-num">STEP 2：仕組み・認識</span>
+        <div class="flow-step-text" id="mStep2"></div>
+      </div>
+      <div class="flow-step">
+        <span class="flow-step-num">STEP 3：空間の変化</span>
+        <div class="flow-step-text" id="mStep3"></div>
+      </div>
+    </div>
+
+    <div class="modal-images" id="mImages"></div>
+
+    <div class="modal-desc" id="mDesc"></div>
+
+    <div class="modal-nav">
+      <button class="nav-work-btn" id="prevWorkBtn">&larr; 前の作品</button>
+      <button class="nav-work-btn" id="nextWorkBtn">次の作品 &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const worksData = [
+  {
+    id: 0,
+    title: "海中フォトスポット",
+    category: "space",
+    categoryName: "空間・視覚の拡張",
+    catch: "透明スクリーンと壁の間に入り、海の中で魚と写真が撮れる参加型空間演出",
+    mainImg: "work01_main.jpg",
+    subImg: "work01_sub.jpg",
+    tags: ["#ポリッドスクリーン", "#空間演出", "#参加型アート", "#キッズ向け"],
+    step1: "スクリーンと壁の間に入る・魚を描く",
+    step2: "透明膜(ポリッド)と壁面への多重投影",
+    step3: "海中に包まれる立体フォト空間が出現",
+    desc: "2024年6月に開催された「こどもフェスティバル」への出展作品です。透明な「ポリッドスクリーン」を空間の手前に設置し、奥の壁面には海中の背景映像、手前の透明スクリーンには泳ぐ生き物の映像を投影しました。\n\n壁とスクリーンの間に入ることで、前後から映像に挟まれ、まるで海の中に潜っているような立体的な写真が撮影できます。さらに来場した子どもたち自身が描いた海の生き物のイラストを取り込み、一緒に泳がせて撮影できる参加型の仕掛けも実装しました。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="60" y="20" width="12" height="100" fill="#1e3a5f" rx="2"/>
+        <text x="66" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">奥の壁(背景)</text>
+        <rect x="200" y="20" width="6" height="100" fill="#00e5ff" opacity="0.6" rx="2"/>
+        <text x="203" y="135" fill="#00e5ff" font-size="10" text-anchor="middle">透明スクリーン</text>
+        <circle cx="130" cy="60" r="10" fill="#f0f4f8"/>
+        <rect x="120" y="74" width="20" height="35" rx="6" fill="#f0f4f8"/>
+        <text x="130" y="135" fill="#f0f4f8" font-size="10" text-anchor="middle">体験者</text>
+        <circle cx="203" cy="50" r="8" fill="#ff4d8d" style="animation: floatUp 2.5s infinite;"/>
+        <circle cx="203" cy="85" r="6" fill="#00e5ff" style="animation: floatUp 3s infinite 0.5s;"/>
+        <path d="M 280 70 L 350 70" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="370" y="30" width="90" height="80" rx="8" fill="#0f2942" stroke="#00e5ff" stroke-width="2"/>
+        <circle cx="415" cy="62" r="8" fill="#f0f4f8"/>
+        <circle cx="395" cy="55" r="5" fill="#ff4d8d"/>
+        <circle cx="435" cy="80" r="6" fill="#00e5ff"/>
+        <text x="415" y="125" fill="#00e5ff" font-size="10" text-anchor="middle">立体的な海中写真に</text>
+      </svg>`
+  },
+  {
+    id: 1,
+    title: "七夕フォトスポット",
+    category: "space",
+    categoryName: "空間・視覚の拡張",
+    catch: "短時間でも季節の没入体験ができる、オープンキャンパス向け多重投影スポット",
+    mainImg: "work02_main.jpg",
+    subImg: "work02_sub.jpg",
+    tags: ["#ポリッドスクリーン", "#オープンキャンパス", "#空間演出", "#シーズナル"],
+    step1: "笹や天の川の映像レイヤーの中に入る",
+    step2: "ポリッドスクリーンへの七夕素材投影",
+    step3: "短時間で幻想的な七夕の記念撮影が可能に",
+    desc: "「海中フォトスポット」の構造をベースに、オープンキャンパスでの展示・説明用に再構成した作品です。\n\nオープンキャンパスでは来場者が1つのブースに滞在する時間が限られているため、その場でイラストを描いてもらう工程を省き、あらかじめ制作した天の川や短冊、星々のオリジナル七夕素材を投影しました。仕組みの分かりやすさと、立ち寄ってすぐに体験・撮影できるテンポの良さを両立させています。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="80" y="25" width="10" height="90" fill="#1e1b4b"/>
+        <rect x="190" y="25" width="6" height="90" fill="#b565ff" opacity="0.7"/>
+        <circle cx="135" cy="65" r="10" fill="#f0f4f8"/>
+        <rect x="125" y="78" width="20" height="30" rx="5" fill="#f0f4f8"/>
+        <polygon points="193,40 196,48 204,48 198,53 200,61 193,56 186,61 188,53 182,48 190,48" fill="#fde047" style="animation: pulseGlow 2s infinite;"/>
+        <path d="M 240 70 L 310 70" stroke="#b565ff" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="330" y="30" width="110" height="80" rx="8" fill="#1e1b4b" stroke="#b565ff" stroke-width="2"/>
+        <text x="385" y="75" fill="#fde047" font-size="12" text-anchor="middle">★ 天の川レイヤー ★</text>
+        <text x="385" y="125" fill="#b565ff" font-size="10" text-anchor="middle">すぐ撮れる季節体験</text>
+      </svg>`
+  },
+  {
+    id: 2,
+    title: "推し活フォトスポット",
+    category: "space",
+    categoryName: "空間・視覚の拡張",
+    catch: "デュアルモニター×小型透明スクリーンで、推しのグッズにエフェクトを重ねる卓上装置",
+    mainImg: "work03_main.jpg",
+    subImg: "work03_sub.jpg",
+    tags: ["#小型ポリッドスクリーン", "#デュアルモニター", "#推し活", "#プロダクト設計"],
+    step1: "モニターと透明スクリーンの間にグッズを置く",
+    step2: "前後2画面の映像レイヤー合成",
+    step3: "正面から見るとグッズと映像が融合して撮影可能",
+    desc: "大型設備が必要だった「海中フォトスポット」の仕組みを、卓上サイズへと小型化した作品です。\n\n背面のメインモニターと手前の小型ポリッドスクリーンの間に、アクリルスタンドやぬいぐるみなどの「推しグッズ」を配置します。正面からカメラで覗くと、背景・実物のグッズ・手前の光エフェクトが3層に重なり、CG合成なしで立体的な「推し活写真」をその場で撮影できます。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="70" y="30" width="10" height="80" fill="#334155" stroke="#94a3b8"/>
+        <text x="75" y="125" fill="#94a3b8" font-size="9" text-anchor="middle">背面モニター</text>
+        <rect x="135" y="55" width="24" height="45" rx="4" fill="#ff4d8d"/>
+        <text x="147" y="125" fill="#ff4d8d" font-size="9" text-anchor="middle">推しグッズ</text>
+        <rect x="210" y="35" width="5" height="75" fill="#00e5ff" opacity="0.8"/>
+        <text x="212" y="125" fill="#00e5ff" font-size="9" text-anchor="middle">小型透明幕</text>
+        <path d="M 245 70 L 315 70" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="335" y="30" width="100" height="80" rx="8" fill="#141822" stroke="#ff4d8d" stroke-width="2"/>
+        <rect x="373" y="50" width="24" height="45" rx="4" fill="#ff4d8d"/>
+        <circle cx="385" cy="70" r="28" fill="none" stroke="#00e5ff" stroke-width="2" style="animation: pulseGlow 2s infinite;"/>
+        <text x="385" y="125" fill="#f0f4f8" font-size="10" text-anchor="middle">3層レイヤー融合</text>
+      </svg>`
+  },
+  {
+    id: 3,
+    title: "声で花火",
+    category: "space",
+    categoryName: "空間・視覚の拡張",
+    catch: "声の大きさに連動して花火が打ち上がり、八の字モニターの錯視で奥行きを生む作品",
+    mainImg: "work04_main.jpg",
+    subImg: "work04_sub.jpg",
+    tags: ["#TouchDesigner", "#音声入力", "#錯視ディスプレイ", "#視覚トリック"],
+    step1: "マイクに向かって声を出す・叫ぶ",
+    step2: "TouchDesignerで音量を解析し花火を生成",
+    step3: "八の字配置の2枚モニターで奥行きある夜空が出現",
+    desc: "TouchDesignerを用いて制作した、音声インタラクションと視覚トリックを組み合わせた作品です。マイクが拾った声のボリュームに応じて、打ち上がる花火の個数がリアルタイムに変化します。\n\nディスプレイの設置方法にも工夫を凝らし、2枚のモニターを「八の字」に角度をつけて配置することで、平面の画面でありながら空間に深い奥行きがあるように見える錯視効果を生み出しています。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <circle cx="70" cy="70" r="14" fill="#1e293b" stroke="#00e5ff" stroke-width="2"/>
+        <text x="70" y="74" fill="#00e5ff" font-size="10" text-anchor="middle">VOICE</text>
+        <circle cx="70" cy="70" r="14" fill="none" stroke="#00e5ff" style="animation: waveExpand 1.8s infinite;"/>
+        <path d="M 115 70 L 185 70" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+        <line x1="220" y1="30" x2="255" y2="105" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+        <line x1="330" y1="30" x2="295" y2="105" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+        <text x="275" y="125" fill="#94a3b8" font-size="10" text-anchor="middle">八の字モニター配置(錯視)</text>
+        <circle cx="275" cy="55" r="16" fill="none" stroke="#ff4d8d" stroke-width="3" stroke-dasharray="4 4" style="animation: pulseGlow 1.5s infinite;"/>
+        <circle cx="275" cy="55" r="8" fill="#fde047" style="animation: pulseGlow 1.5s infinite;"/>
+      </svg>`
+  },
+  {
+    id: 4,
+    title: "QR動物園",
+    category: "physical",
+    categoryName: "モノ・フィジカル連動",
+    catch: "透明台の下のカメラで造形物のQR座標を読み取り、壁の動物たちと連動させる体験",
+    mainImg: "work05_main.jpg",
+    subImg: "work05_sub.jpg",
+    tags: ["#画像認識", "#QRトラッキング", "#フィジカル連携", "#プロジェクション"],
+    step1: "透明な台の上で動物の造形物を動かす",
+    step2: "台の下のカメラが底面のQR座標をリアルタイム認識",
+    step3: "台上の位置と連動して壁に投影された動物が動く",
+    desc: "現実の「モノ（造形物）」の手触りと、壁面のデジタル映像をリンクさせたフィジカル・インタラクション作品です。\n\n透明なテーブルの下にカメラを仕込み、台の上に置かれた造形物の底面にあるQRコードを常にトラッキングしています。体験者がテーブルの上で造形物を移動させたり回転させたりすると、その座標データを参照して壁に投影された動物たちが生き生きと動き回ります。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="60" y="65" width="140" height="6" fill="#00e5ff" opacity="0.7"/>
+        <text x="130" y="58" fill="#94a3b8" font-size="9" text-anchor="middle">透明な台</text>
+        <rect x="115" y="38" width="30" height="26" rx="4" fill="#fde047" style="animation: slideX 3s infinite ease-in-out;"/>
+        <polygon points="130,105 118,125 142,125" fill="#94a3b8"/>
+        <text x="130" y="137" fill="#94a3b8" font-size="9" text-anchor="middle">下部カメラ(QR認識)</text>
+        <path d="M 225 70 L 295 70" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="320" y="25" width="120" height="90" rx="8" fill="#141822" stroke="#00e5ff" stroke-width="2"/>
+        <circle cx="380" cy="70" r="14" fill="#fde047" style="animation: slideX 3s infinite ease-in-out;"/>
+        <text x="380" y="130" fill="#00e5ff" font-size="10" text-anchor="middle">座標が連動して動物が移動</text>
+      </svg>`
+  },
+  {
+    id: 5,
+    title: "アイスキャッチ",
+    category: "body",
+    categoryName: "身体・ジェスチャー",
+    catch: "カメラ映像の自分とVIVEトラッカーが連動し、画面上から降るアイスを集める体感ゲーム",
+    mainImg: "work06_main.jpg",
+    subImg: "work06_sub.jpg",
+    tags: ["#VIVEトラッカー", "#体感覚ゲーム", "#カメラ連動", "#プロジェクション"],
+    step1: "トラッカーを持って壁の映像の前で左右に動く",
+    step2: "カメラ映像の自分とVIVEの空間座標を同期",
+    step3: "画面上から降ってくるアイスをキャッチして得点",
+    desc: "空間位置トラッキング技術（VIVEトラッカー）とリアルタイムカメラ映像を組み合わせた、全身を使って遊ぶ体感型ゲームです。\n\nカメラが捉えたプレイヤー自身の姿がそのまま壁面に投影され、そこにデジタルのアイスが上から次々と降ってきます。プレイヤーが実際に左右へステップして移動すると、VIVEトラッカーの座標と映像内のプレイヤーが連動し、アイスをキャッチすることができます。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="110" y="20" width="280" height="100" rx="8" fill="#141822" stroke="#00e5ff" stroke-width="2"/>
+        <polygon points="180,35 190,35 185,50" fill="#ff4d8d" style="animation: dropDown 2s infinite;"/>
+        <polygon points="250,35 260,35 255,50" fill="#00e5ff" style="animation: dropDown 2.4s infinite 0.6s;"/>
+        <polygon points="310,35 320,35 315,50" fill="#fde047" style="animation: dropDown 1.8s infinite 1.1s;"/>
+        <g style="animation: slideX 2.5s infinite ease-in-out;">
+          <circle cx="250" cy="82" r="8" fill="#f0f4f8"/>
+          <rect x="240" y="92" width="20" height="22" rx="4" fill="#f0f4f8"/>
+          <circle cx="264" cy="95" r="4" fill="#00e5ff"/>
+        </g>
+        <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">自分の移動と連動してアイスをキャッチ</text>
+      </svg>`
+  },
+  {
+    id: 6,
+    title: "MRプレゼント",
+    category: "body",
+    categoryName: "身体・ジェスチャー",
+    catch: "現実の部屋に空からプレゼントが降り、片手で掴んで両手で叩くと中身が飛び出すMR体験",
+    mainImg: "work07_main.jpg",
+    subImg: "work07_sub.jpg",
+    tags: ["#MetaQuest3", "#MR", "#ハンドトラッキング", "#物理インタラクション"],
+    step1: "落ちてきた箱を片手で掴み、両手でパンッと叩く",
+    step2: "Quest 3のパススルーとハンドトラッキング認識",
+    step3: "現実の部屋の中で箱が弾け、プレゼントが出現",
+    desc: "Meta Quest 3のパススルー機能とハンドトラッキングを活用したMR（複合現実）アプリです。ゴーグル越しに見えている普段の現実空間の天井から、デジタルのプレゼント箱が降ってきます。\n\nコントローラーを使わず素手で箱を片手でキャッチし、もう片方の手と合わせて「両手で叩く」アクションを行うことで、箱が弾けて中からプレゼントが飛び出す直感的な手触りをデザインしました。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="130" y="20" width="240" height="100" rx="8" fill="#141822" stroke="#b565ff" stroke-width="2"/>
+        <rect x="235" y="55" width="30" height="30" rx="4" fill="#ff4d8d" style="animation: pulseGlow 1.5s infinite;"/>
+        <rect x="200" y="60" width="12" height="22" rx="4" fill="#f0f4f8" style="animation: clapLeft 1.5s infinite;"/>
+        <rect x="288" y="60" width="12" height="22" rx="4" fill="#f0f4f8" style="animation: clapRight 1.5s infinite;"/>
+        <circle cx="250" cy="40" r="5" fill="#fde047" style="animation: floatUp 1.5s infinite;"/>
+        <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">現実空間で箱を掴み、両手で叩いて開封</text>
+      </svg>`
+  },
+  {
+    id: 7,
+    title: "竪穴住居にテレポート",
+    category: "body",
+    categoryName: "身体・ジェスチャー",
+    catch: "手を叩くジェスチャーを合図に、現実の部屋から360度実写の竪穴住居へ瞬間移動するMR",
+    mainImg: "work08_main.jpg",
+    subImg: "work08_sub.jpg",
+    tags: ["#MetaQuest3", "#MR", "#360度映像", "#ジェスチャー操作"],
+    step1: "現実空間が見えている状態で「手を叩く」",
+    step2: "クラップ動作（両手の接触）をトリガー認識",
+    step3: "視界が一瞬で360度カメラ撮影の竪穴住居へ切替",
+    desc: "現実空間（MR）と実写360度空間（VR）を、身体的なアクションひとつでシームレスに行き来できる体験アプリです。\n\n起動時はMeta Quest 3のパススルーによって目の前の現実の部屋が見えていますが、体験者が「手を叩く」ことで空間が切り替わり、360度カメラで撮影したリアルな竪穴住居の内部へと瞬時にテレポートします。ボタン操作ではなく「手を叩く」という儀式的な動作をトリガーにすることで、タイムスリップしたような没入感を高めています。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="60" y="25" width="120" height="85" rx="8" fill="#1e293b" stroke="#94a3b8"/>
+        <text x="120" y="72" fill="#94a3b8" font-size="11" text-anchor="middle">現実の部屋(MR)</text>
+        <g transform="translate(250, 68)">
+          <rect x="-22" y="-12" width="10" height="24" rx="4" fill="#00e5ff" style="animation: clapLeft 1.6s infinite;"/>
+          <rect x="12" y="-12" width="10" height="24" rx="4" fill="#00e5ff" style="animation: clapRight 1.6s infinite;"/>
+          <text x="0" y="30" fill="#00e5ff" font-size="10" text-anchor="middle">手を叩く！</text>
+        </g>
+        <rect x="320" y="25" width="120" height="85" rx="8" fill="#2e1d12" stroke="#fde047" stroke-width="2"/>
+        <polygon points="380,40 345,85 415,85" fill="#92400e" stroke="#fde047"/>
+        <text x="380" y="102" fill="#fde047" font-size="10" text-anchor="middle">360°竪穴住居へ切替</text>
+      </svg>`
+  },
+  {
+    id: 8,
+    title: "じゃがへん",
+    category: "body",
+    categoryName: "身体・ジェスチャー",
+    catch: "Quest 3のカメラ越しに見た相手の顔に、リアルタイムでジャガイモが追尾するユーモアMR",
+    mainImg: "work09_main.jpg",
+    subImg: "work09_sub.jpg",
+    tags: ["#MetaQuest3", "#MR", "#顔認識・追尾", "#ユーモア"],
+    step1: "Quest 3をかぶって目の前の人物を見る",
+    step2: "カメラ映像から人物の顔位置をリアルタイム検出",
+    step3: "現実の相手の顔にジャガイモ画像が追尾して重なる",
+    desc: "Meta Quest 3のパススルーカメラ映像を解析し、現実空間にいる人物の顔にユーモラスな加工を施すMRアプリです。\n\nゴーグルをかぶって周囲を見渡すと、視界に映った人の顔を自動検出し、その人の動きに合わせてジャガイモの画像がピタッと追尾します。ヘッドセットをかぶっている本人と、周囲にいる人との間に自然と笑いが生まれるコミュニケーションツールとしての側面を持っています。",
+    svg: `
+      <svg viewBox="0 0 500 140">
+        <rect x="130" y="20" width="240" height="100" rx="8" fill="#141822" stroke="#00e5ff" stroke-width="2"/>
+        <g style="animation: slideX 3s infinite ease-in-out;">
+          <rect x="235" y="80" width="30" height="35" rx="6" fill="#94a3b8"/>
+          <ellipse cx="250" cy="60" rx="16" ry="20" fill="#d97706" stroke="#fde047" stroke-width="2"/>
+          <circle cx="245" cy="55" r="1.5" fill="#78350f"/>
+          <circle cx="256" cy="64" r="1.5" fill="#78350f"/>
+          <rect x="228" y="36" width="44" height="48" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </g>
+        <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">現実の人物の顔を検出してジャガイモが追尾</text>
+      </svg>`
+  }
+];
+
+const worksGrid = document.getElementById('worksGrid');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const modal = document.getElementById('workModal');
+const closeModalBtn = document.getElementById('closeModal');
+let currentWorkIndex = 0;
+
+// Render Cards
+function renderCards(filter = 'all') {
+  worksGrid.innerHTML = '';
+  const filtered = filter === 'all' ? worksData : worksData.filter(w => w.category === filter);
+
+  filtered.forEach(work => {
+    const card = document.createElement('div');
+    card.className = 'work-card';
+    card.onclick = () => openModal(work.id);
+
+    card.innerHTML = `
+      <div class="card-thumb">
+        <span class="category-badge">${work.categoryName}</span>
+        <img src="${work.mainImg}" alt="${work.title}" onerror="this.outerHTML='<div class=\\'img-fallback\\'>${work.title}<br>(${work.mainImg})</div>'">
+      </div>
+      <div class="card-body">
+        <div>
+          <h3 class="card-title">${work.title}</h3>
+          <p class="card-catch">${work.catch}</p>
+        </div>
+        <div class="card-footer">
+          <span>${work.tags[0]} ${work.tags[1] || ''}</span>
+          <span>仕組みを見る &rarr;</span>
+        </div>
+      </div>
+    `;
+    worksGrid.appendChild(card);
+  });
+}
+
+// Filter Button Events
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards(btn.dataset.filter);
+  });
+});
+
+// Open Modal
+function openModal(id) {
+  currentWorkIndex = worksData.findIndex(w => w.id === id);
+  const work = worksData[currentWorkIndex];
+
+  document.getElementById('mCategory').textContent = work.categoryName;
+  document.getElementById('mTitle').textContent = work.title;
+  document.getElementById('mTags').innerHTML = work.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+  document.getElementById('mSvgContainer').innerHTML = work.svg;
+  document.getElementById('mStep1').textContent = work.step1;
+  document.getElementById('mStep2').textContent = work.step2;
+  document.getElementById('mStep3').textContent = work.step3;
+  document.getElementById('mDesc').textContent = work.desc;
+
+  // Handle Images (Main + Sub if exists)
+  const imgContainer = document.getElementById('mImages');
+  imgContainer.className = 'modal-images';
+  imgContainer.innerHTML = `
+    <img src="${work.mainImg}" alt="${work.title} メイン" onerror="this.style.display='none'">
+    <img src="${work.subImg}" alt="${work.title} サブ" onerror="this.style.display='none'; document.getElementById('mImages').classList.add('single');">
+  `;
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// Close Modal
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+closeModalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+});
+
+// Next / Prev in Modal
+document.getElementById('prevWorkBtn').addEventListener('click', () => {
+  const prevIdx = (currentWorkIndex - 1 + worksData.length) % worksData.length;
+  openModal(worksData[prevIdx].id);
+});
+
+document.getElementById('nextWorkBtn').addEventListener('click', () => {
+  const nextIdx = (currentWorkIndex + 1) % worksData.length;
+  openModal(worksData[nextIdx].id);
+});
+
+// Initial Render
+renderCards();
+</script>
+</body>
+</html>
