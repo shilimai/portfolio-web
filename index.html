@@ -1,0 +1,3926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator's 3D Desk Portfolio | Media Art, MR &amp; Movie</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="vr_fbx_data.js"></script>
+<script src="hon_fbx_data.js"></script>
+<style>
+  :root {
+    --bg-studio: #090b10;
+    --paper-bg: #faf5eb;
+    --paper-grid: rgba(90, 112, 138, 0.11);
+    --paper-ink: #26221e;
+    --paper-sub: #5b534a;
+    --kraft-cover: #c8a882;
+    --theme-color: #00A8E8;
+    --glass-surface: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(15, 23, 42, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-studio);
+    color: #1e293b;
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 3D WebGL Fullscreen Canvas */
+  #canvas-container {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1;
+  }
+
+  #canvas-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Overhead Studio Light Switch-On Bloom Overlay */
+  .light-switch-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      ellipse 95% 70% at 50% -8%,
+      rgba(255, 245, 220, 0.92) 0%,
+      rgba(255, 232, 194, 0.38) 42%,
+      rgba(255, 232, 194, 0) 78%
+    );
+  }
+
+  .light-switch-flash.igniting {
+    animation: overheadLampIgnite 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes overheadLampIgnite {
+    0%   { opacity: 0; }
+    20%  { opacity: 0; }
+    27%  { opacity: 0.42; }
+    33%  { opacity: 0.12; }
+    43%  { opacity: 0.78; }
+    60%  { opacity: 0.28; }
+    100% { opacity: 0; }
+  }
+
+  /* =========================================================================
+     SHARED MODAL BACKDROP
+  ========================================================================= */
+  .overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(9, 8, 14, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .overlay-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* =========================================================================
+     SCRAPBOOK SPREAD VIEWER (3D PAGE FLIP)
+  ========================================================================= */
+  .notebook-shell {
+    position: relative;
+    width: min(1140px, 95vw);
+    height: min(690px, 88vh);
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.86) translateY(24px);
+    opacity: 0;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+
+  .overlay-backdrop.active .notebook-shell {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .notebook-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .notebook-badge-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .notebook-title-pill {
+    background: var(--theme-color);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .page-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(18, 17, 26, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 6px 12px;
+    border-radius: 0;
+  }
+
+  .page-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .page-dot.active {
+    background: var(--theme-color);
+    transform: scale(1.35);
+    box-shadow: 0 0 8px var(--theme-color);
+  }
+
+  .notebook-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .book-nav-btn {
+    background: rgba(20, 19, 28, 0.85);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 7px 14px;
+    border-radius: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+  }
+
+  .book-nav-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--theme-color);
+  }
+
+  .book-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .close-desk-btn {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    padding: 7px 15px;
+    border-radius: 0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+
+  .close-desk-btn:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+  }
+
+  /* Open Book Cover Frame */
+  .book-cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: linear-gradient(135deg, #bfa07a 0%, #9b7a55 50%, #866644 100%);
+    padding: 14px 16px;
+    border-radius: 0;
+    box-shadow:
+      0 28px 65px rgba(0, 0, 0, 0.65),
+      inset 0 2px 3px rgba(255, 255, 255, 0.25),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(255, 244, 224, 0.18);
+    perspective: 2200px;
+  }
+
+  .book-spread {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 0;
+    background: var(--paper-bg);
+    box-shadow:
+      0 6px 0 #e6decb,
+      0 10px 0 #d4c8b0,
+      0 14px 24px rgba(0, 0, 0, 0.35);
+    transform-style: preserve-3d;
+  }
+
+  .book-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 34px;
+    transform: translateX(-50%);
+    z-index: 15;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,0.0) 0%, rgba(45,32,20,0.16) 44%, rgba(25,18,10,0.28) 50%, rgba(45,32,20,0.16) 56%, rgba(0,0,0,0.0) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 20px 0;
+  }
+
+  .spine-ring {
+    width: 28px;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #52525b 0%, #d4d4d8 45%, #27272a 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .book-page {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 26px 32px 34px;
+    color: var(--paper-ink);
+    background-color: var(--paper-bg);
+    background-image:
+      linear-gradient(var(--paper-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+    user-select: text;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 105, 90, 0.35) transparent;
+  }
+
+  .book-page-left {
+    border-radius: 0;
+    padding-right: 36px;
+    box-shadow: inset -18px 0 24px -18px rgba(40, 28, 16, 0.25);
+  }
+
+  .book-page-right {
+    border-radius: 0;
+    padding-left: 36px;
+    box-shadow: inset 18px 0 24px -18px rgba(40, 28, 16, 0.25);
+  }
+
+  .edge-flip-zone {
+    position: absolute;
+    top: 0;
+    bottom: 46px;
+    width: 34px;
+    z-index: 25;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+
+  .edge-flip-zone:hover {
+    opacity: 1;
+  }
+
+  .edge-flip-prev {
+    left: 0;
+    border-radius: 0;
+    background: linear-gradient(90deg, rgba(20, 18, 28, 0.35), transparent);
+  }
+
+  .edge-flip-next {
+    right: 0;
+    border-radius: 0;
+    background: linear-gradient(270deg, rgba(20, 18, 28, 0.35), transparent);
+  }
+
+  .edge-flip-zone.disabled {
+    pointer-events: none;
+    opacity: 0 !important;
+  }
+
+  .flip-sheet {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 50%;
+    z-index: 30;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    display: none;
+  }
+
+  .flip-sheet.flipping-next {
+    display: block;
+    left: 50%;
+    transform-origin: left center;
+    animation: flipNext3D 0.6s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+  }
+
+  .flip-sheet.flipping-prev {
+    display: block;
+    left: 0;
+    transform-origin: right center;
+    animation: flipPrev3D 0.6s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+  }
+
+  @keyframes flipNext3D {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(-180deg); }
+  }
+
+  @keyframes flipPrev3D {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(180deg); }
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    box-shadow: 0 0 28px rgba(0, 0, 0, 0.22);
+  }
+
+  .flip-sheet.flipping-next .flip-front {
+    border-radius: 0;
+  }
+  .flip-sheet.flipping-next .flip-back {
+    transform: rotateY(180deg);
+    border-radius: 0;
+  }
+
+  .flip-sheet.flipping-prev .flip-front {
+    border-radius: 0;
+  }
+  .flip-sheet.flipping-prev .flip-back {
+    transform: rotateY(-180deg);
+    border-radius: 0;
+  }
+
+  .dog-ear-guide {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 26;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .flip-guide-text {
+    background: rgba(38, 34, 30, 0.85);
+    color: #faf5eb;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 5px 11px;
+    border-radius: 0;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .flip-guide-text:hover {
+    transform: translateY(-2px);
+    background: var(--theme-color);
+  }
+
+  .dog-ear-corner {
+    width: 44px;
+    height: 44px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 0;
+    background: linear-gradient(135deg, #e7decb 0%, #f5efe1 46%, #c8baa2 50%, #9b7a55 52%, #8d6e4c 100%);
+    box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.16);
+    transition: width 0.22s ease, height 0.22s ease;
+  }
+
+  .dog-ear-corner:hover {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* =========================================================================
+     SCRAPBOOK PAGE INTERIOR COMPONENTS
+  ========================================================================= */
+  .sticky-cat {
+    display: inline-block;
+    background: var(--theme-color);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 4px 12px;
+    border-radius: 0;
+    transform: rotate(-1.5deg);
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.16);
+    margin-bottom: 10px;
+  }
+
+  .work-hand-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 900;
+    color: var(--paper-ink);
+    line-height: 1.25;
+    margin-bottom: 8px;
+    border-bottom: 3px dashed var(--theme-color);
+    padding-bottom: 8px;
+  }
+
+  .work-catch-note {
+    font-size: 0.86rem;
+    color: var(--paper-sub);
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+
+  .scrap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .scrap-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--theme-color);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid var(--theme-color);
+    padding: 2px 9px;
+    border-radius: 0;
+  }
+
+  .polaroid-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .polaroid-stack.has-two {
+    grid-template-columns: 1.18fr 0.82fr;
+    align-items: start;
+  }
+
+  .polaroid-card {
+    position: relative;
+    background: #fff;
+    padding: 9px 9px 26px;
+    border-radius: 0;
+    box-shadow: 0 8px 20px rgba(45, 34, 22, 0.22);
+    transform: rotate(-1.8deg);
+    transition: transform 0.25s ease;
+  }
+
+  .polaroid-card.sub-photo {
+    transform: rotate(2.4deg) translateY(10px);
+  }
+
+  .polaroid-card:hover {
+    transform: rotate(0deg) scale(1.02);
+    z-index: 4;
+  }
+
+  .masking-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 72px;
+    height: 20px;
+    background: var(--theme-color);
+    opacity: 0.72;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+    z-index: 2;
+  }
+
+  .polaroid-card.sub-photo .masking-tape {
+    width: 56px;
+    transform: translateX(-50%) rotate(4deg);
+  }
+
+  .polaroid-img-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #1d2230;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .polaroid-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .polaroid-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-align: center;
+    background: linear-gradient(135deg, #1b2234 0%, #273046 100%);
+    color: #e2e8f0;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+
+  .polaroid-fallback strong {
+    color: var(--theme-color);
+    font-size: 0.88rem;
+  }
+
+  .polaroid-caption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 6px;
+    font-size: 0.68rem;
+    color: #6b6258;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .paper-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--theme-color);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .paper-section-label::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 0;
+    background: var(--theme-color);
+  }
+
+  .step-flow-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .step-note {
+    background: #fffdf7;
+    border: 1px solid rgba(90, 75, 58, 0.22);
+    border-top: 3px solid var(--theme-color);
+    border-radius: 0;
+    padding: 9px 10px;
+    box-shadow: 0 3px 8px rgba(45, 34, 22, 0.08);
+  }
+
+  .step-num {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--theme-color);
+    margin-bottom: 3px;
+  }
+
+  .step-txt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--paper-ink);
+    line-height: 1.4;
+  }
+
+  .svg-blueprint-box {
+    background: #121722;
+    border: 2px solid #2a3347;
+    border-radius: 0;
+    padding: 10px 12px 6px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 16px rgba(20, 18, 28, 0.18);
+  }
+
+  .svg-blueprint-box svg {
+    width: 100%;
+    max-height: 132px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .paper-desc-box {
+    background: rgba(255, 255, 255, 0.72);
+    border-left: 4px solid var(--theme-color);
+    border-radius: 0;
+    padding: 12px 15px;
+    font-size: 0.84rem;
+    line-height: 1.72;
+    color: #2f2a25;
+    white-space: pre-line;
+    box-shadow: 0 3px 10px rgba(45, 34, 22, 0.06);
+  }
+
+  /* =========================================================================
+     MOVIE NOTEBOOK: POLAROID-FRAMED RESPONSIVE 16:9 YOUTUBE EMBED
+  ========================================================================= */
+  .movie-polaroid {
+    position: relative;
+    background: #fff;
+    padding: 12px 12px 34px;
+    border-radius: 0;
+    box-shadow: 0 10px 26px rgba(40, 30, 20, 0.26);
+    transform: rotate(-1.1deg);
+    margin-top: 8px;
+  }
+
+  .movie-embed-16x9 {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0f1320;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  .movie-embed-16x9 iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .yt-facade-btn {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: radial-gradient(circle at 25% 25%, rgba(79, 70, 229, 0.45), transparent 55%),
+                radial-gradient(circle at 80% 75%, rgba(0, 168, 232, 0.35), transparent 55%),
+                #111526;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .yt-facade-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.75);
+    transition: transform 0.35s ease, filter 0.3s ease;
+  }
+
+  .yt-facade-btn:hover .yt-facade-thumb {
+    transform: scale(1.04);
+    filter: brightness(0.9);
+  }
+
+  .yt-play-circle {
+    position: relative;
+    z-index: 2;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(79, 70, 229, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(79, 70, 229, 0.65);
+    transition: transform 0.22s ease, background 0.22s ease;
+  }
+
+  .yt-facade-btn:hover .yt-play-circle {
+    transform: scale(1.1);
+    background: #6366f1;
+  }
+
+  .yt-play-circle svg {
+    width: 24px;
+    height: 24px;
+    margin-left: 3px;
+    fill: #fff;
+  }
+
+  .yt-facade-note {
+    position: relative;
+    z-index: 2;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(15, 19, 32, 0.78);
+    padding: 3px 10px;
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  /* =========================================================================
+     VR GOGGLE OVERLAY & PROFILE MEMO MODAL
+  ========================================================================= */
+  .desk-card-modal {
+    position: relative;
+    width: min(560px, 92vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    border-radius: 0;
+    padding: 30px 28px 26px;
+    transform: scale(0.88) translateY(20px);
+    opacity: 0;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .overlay-backdrop.active .desk-card-modal {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .vr-modal-card {
+    background: linear-gradient(155deg, rgba(16, 22, 38, 0.96), rgba(26, 19, 48, 0.96));
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.2);
+    color: #f1f5f9;
+  }
+
+  .vr-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 12px;
+    border-radius: 0;
+    margin-bottom: 12px;
+  }
+
+  .vr-modal-card h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .vr-modal-card p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .vr-cta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .vr-primary-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #00A8E8, #7B61FF);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 13px 18px;
+    border-radius: 0;
+    box-shadow: 0 8px 22px rgba(0, 168, 232, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .vr-primary-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(123, 97, 255, 0.45);
+  }
+
+  .vr-secondary-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 11px 16px;
+    border-radius: 0;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .vr-secondary-link:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #38bdf8;
+  }
+
+  .profile-modal-card {
+    background-color: #fffdf6;
+    background-image: linear-gradient(rgba(100, 116, 139, 0.12) 1px, transparent 1px);
+    background-size: 100% 26px;
+    border: 2px solid #d4b895;
+    border-top: 12px solid #eab308;
+    color: #26221e;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .profile-modal-card h2 {
+    font-size: 1.48rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .profile-modal-card p {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #4b443d;
+    margin-bottom: 16px;
+  }
+
+  .profile-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .profile-skill-pill {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    color: #1e293b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  }
+
+  .profile-contact-box {
+    background: rgba(234, 179, 8, 0.12);
+    border-left: 4px solid #eab308;
+    padding: 12px 14px;
+    border-radius: 0;
+    font-size: 0.84rem;
+    color: #3f3830;
+    margin-bottom: 16px;
+  }
+
+  .modal-close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 0;
+    border: none;
+    background: rgba(148, 163, 184, 0.22);
+    color: inherit;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .modal-close-x:hover {
+    background: #ef4444;
+    color: #fff;
+    transform: rotate(90deg);
+  }
+
+  /* SVG Animations */
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.45; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(15px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-25px); opacity: 0; }
+  }
+  @keyframes dropDown {
+    0% { transform: translateY(-30px); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: translateY(25px); opacity: 0; }
+  }
+  @keyframes slideX {
+    0%, 100% { transform: translateX(-25px); }
+    50% { transform: translateX(25px); }
+  }
+  @keyframes clapLeft {
+    0%, 100% { transform: translateX(-18px); }
+    45%, 55% { transform: translateX(-2px); }
+  }
+  @keyframes clapRight {
+    0%, 100% { transform: translateX(18px); }
+    45%, 55% { transform: translateX(2px); }
+  }
+  @keyframes waveExpand {
+    0% { r: 6; opacity: 1; }
+    100% { r: 28; opacity: 0; }
+  }
+
+  /* Mobile Single Open-Book Spread (Camera Pan Inside Spread + True 3D Page Flip Between Works) */
+  .mobile-pan-viewport {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0;
+    background: #8d6e4c;
+    perspective: 1450px;
+    touch-action: none;
+  }
+
+  .mobile-pan-rig {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-pan-rig.dragging {
+    transition: none;
+  }
+
+  @keyframes cameraPanSwingRight {
+    0%   { transform: translateZ(0px) rotateY(0deg); }
+    35%  { transform: translateZ(-28px) rotateY(-6.5deg); }
+    100% { transform: translateZ(0px) rotateY(0deg); }
+  }
+
+  @keyframes cameraPanSwingLeft {
+    0%   { transform: translateZ(0px) rotateY(0deg); }
+    35%  { transform: translateZ(-28px) rotateY(6.5deg); }
+    100% { transform: translateZ(0px) rotateY(0deg); }
+  }
+
+  @keyframes cameraTurnPullBack {
+    0%   { transform: translateZ(0px) rotateX(0deg); }
+    42%  { transform: translateZ(-86px) rotateX(4deg); }
+    100% { transform: translateZ(0px) rotateX(0deg); }
+  }
+
+  .mobile-pan-rig.pan-swing-right {
+    animation: cameraPanSwingRight 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-pan-rig.pan-swing-left {
+    animation: cameraPanSwingLeft 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-pan-rig.pan-turn-pull {
+    animation: cameraTurnPullBack 0.72s cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+
+  .mobile-pan-track {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.54s cubic-bezier(0.25, 0.9, 0.3, 1);
+  }
+
+  .mobile-pan-track.turn-panning {
+    transition: transform 0.72s cubic-bezier(0.55, 0.05, 0.35, 1);
+  }
+
+  .mobile-pan-track.dragging {
+    transition: none;
+  }
+
+  .mobile-flip-sheet {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    z-index: 25;
+    pointer-events: none;
+    display: none;
+  }
+
+  .mobile-flip-sheet.turning-next {
+    display: block;
+    left: 100%;
+    transform-origin: left center;
+    animation: mobileFlipNext3D 0.72s cubic-bezier(0.55, 0.05, 0.32, 1) forwards;
+  }
+
+  .mobile-flip-sheet.turning-prev {
+    display: block;
+    left: 0%;
+    transform-origin: right center;
+    animation: mobileFlipPrev3D 0.72s cubic-bezier(0.55, 0.05, 0.32, 1) forwards;
+  }
+
+  @keyframes mobileFlipNext3D {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(-180deg); }
+  }
+
+  @keyframes mobileFlipPrev3D {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(180deg); }
+  }
+
+  .mobile-flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 12px 34px rgba(25, 18, 10, 0.36);
+  }
+
+  .mobile-flip-sheet.turning-next .mobile-flip-back {
+    transform: rotateY(180deg);
+  }
+
+  .mobile-flip-sheet.turning-prev .mobile-flip-back {
+    transform: rotateY(-180deg);
+  }
+
+  .mobile-flip-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(25, 18, 10, 0.24) 0%, rgba(25, 18, 10, 0.04) 45%, rgba(255, 255, 255, 0.14) 100%);
+    opacity: 0;
+  }
+
+  .mobile-flip-sheet.turning-next .mobile-flip-front::after,
+  .mobile-flip-sheet.turning-prev .mobile-flip-front::after {
+    animation: flipFrontShade 0.72s ease forwards;
+  }
+
+  .mobile-flip-sheet.turning-next .mobile-flip-back::after,
+  .mobile-flip-sheet.turning-prev .mobile-flip-back::after {
+    animation: flipBackShade 0.72s ease forwards;
+  }
+
+  @keyframes flipFrontShade {
+    0%   { opacity: 0; }
+    50%  { opacity: 0.95; }
+    100% { opacity: 0.2; }
+  }
+
+  @keyframes flipBackShade {
+    0%   { opacity: 0.95; }
+    55%  { opacity: 0.75; }
+    100% { opacity: 0; }
+  }
+
+  .mobile-book-leaf {
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 20px 14px;
+    background-color: var(--paper-bg);
+    background-image:
+      linear-gradient(var(--paper-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--paper-ink);
+  }
+
+  .mobile-book-leaf.is-left-page {
+    padding-right: 26px;
+    box-shadow: inset -22px 0 26px -18px rgba(40, 26, 14, 0.34), inset 8px 0 12px -10px rgba(40, 26, 14, 0.16);
+    border-left: 5px solid #bfa07a;
+  }
+
+  .mobile-book-leaf.is-right-page {
+    padding-left: 26px;
+    box-shadow: inset 22px 0 26px -18px rgba(40, 26, 14, 0.34), inset -8px 0 12px -10px rgba(40, 26, 14, 0.16);
+    border-right: 5px solid #9b7a55;
+  }
+
+  .mobile-page-dogear {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 38px;
+    height: 38px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 12;
+    background: linear-gradient(135deg, #e7decb 0%, #f5efe1 46%, #c8baa2 50%, #9b7a55 52%, #8d6e4c 100%);
+    box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.18);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+
+  .mobile-page-dogear:active {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mobile-spine-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 22px 0;
+    z-index: 6;
+  }
+
+  .mobile-book-leaf.is-left-page .mobile-spine-edge {
+    right: -8px;
+  }
+
+  .mobile-book-leaf.is-right-page .mobile-spine-edge {
+    left: -8px;
+  }
+
+  .mobile-spine-ring {
+    width: 18px;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #52525b 0%, #e4e4e7 48%, #27272a 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.42);
+  }
+
+  .mobile-leaf-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .mobile-leaf-footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(90, 75, 58, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--paper-sub);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .mobile-leaf-hint {
+    color: var(--theme-color);
+  }
+
+  .mobile-pan-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(20, 19, 28, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .mobile-pan-arrow {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0;
+    padding: 5px 12px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.2s, background 0.2s;
+  }
+
+  .mobile-pan-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .mobile-pan-status {
+    color: #e2e8f0;
+    letter-spacing: 0.03em;
+    text-align: center;
+    flex: 1;
+  }
+
+  @media (max-width: 860px), (orientation: portrait) and (max-width: 1024px) {
+    .overlay-backdrop {
+      padding: 10px;
+    }
+    .notebook-shell {
+      height: 92vh;
+      height: 92dvh;
+      width: 96vw;
+    }
+    .notebook-topbar {
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .notebook-badge-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .notebook-title-pill {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+    }
+    .notebook-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    #prevPageBtn,
+    #nextPageBtn {
+      display: none;
+    }
+    .close-desk-btn {
+      padding: 6px 14px;
+      font-size: 0.76rem;
+    }
+    .book-cover {
+      padding: 8px;
+      overflow: hidden;
+    }
+    .book-spread {
+      display: none;
+    }
+    .mobile-pan-viewport {
+      display: block;
+    }
+    .mobile-pan-bar {
+      display: flex;
+    }
+    .mobile-book-leaf .sticky-cat {
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      margin-bottom: 6px;
+    }
+    .mobile-book-leaf .work-hand-title {
+      font-size: 1.24rem;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+    }
+    .mobile-book-leaf .work-catch-note {
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .mobile-book-leaf .scrap-tags {
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .mobile-book-leaf .scrap-tag {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+    }
+    .mobile-book-leaf .polaroid-stack {
+      margin-top: auto;
+      margin-bottom: auto;
+      gap: 10px;
+    }
+    .mobile-book-leaf .polaroid-stack.has-two {
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .mobile-book-leaf .polaroid-card {
+      padding: 6px 6px 20px;
+      transform: rotate(-1.4deg);
+    }
+    .mobile-book-leaf .polaroid-card.sub-photo {
+      transform: rotate(2deg) translateY(6px);
+    }
+    .mobile-book-leaf .polaroid-caption {
+      font-size: 0.6rem;
+      bottom: 4px;
+    }
+    .mobile-book-leaf .movie-polaroid {
+      margin-top: auto;
+      margin-bottom: auto;
+      padding: 8px 8px 26px;
+      transform: rotate(-0.8deg);
+    }
+    .mobile-book-leaf .paper-section-label {
+      font-size: 0.66rem;
+      margin-bottom: 5px;
+    }
+    .mobile-book-leaf .step-flow-list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mobile-book-leaf .step-note {
+      padding: 6px 7px;
+    }
+    .mobile-book-leaf .step-num {
+      font-size: 0.58rem;
+    }
+    .mobile-book-leaf .step-txt {
+      font-size: 0.68rem;
+      line-height: 1.32;
+    }
+    .mobile-book-leaf .svg-blueprint-box {
+      padding: 6px 8px 4px;
+      margin-bottom: 10px;
+    }
+    .mobile-book-leaf .svg-blueprint-box svg {
+      max-height: 104px;
+    }
+    .mobile-book-leaf .paper-desc-box {
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      line-height: 1.56;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fullscreen 3D WebGL Desk Canvas -->
+<div id="canvas-container" aria-label="3Dクリエイターズデスク空間"></div>
+
+<!-- Overhead Studio Light Ignition Overlay -->
+<div class="light-switch-flash" id="lightSwitchFlash" aria-hidden="true"></div>
+
+<!-- =========================================================================
+     OVERLAY 1: OPEN SCRAPBOOK SPREAD VIEWER (CSS 3D PAGE FLIP)
+========================================================================= -->
+<div class="overlay-backdrop" id="notebookOverlay" role="dialog" aria-modal="true" aria-label="スクラップノート閲覧画面">
+  <div class="notebook-shell" id="notebookShell">
+    <div class="notebook-topbar">
+      <div class="notebook-badge-group">
+        <span class="notebook-title-pill" id="nbHeaderTitle">MEDIA ART</span>
+        <div class="page-dots" id="nbPageDots"></div>
+      </div>
+      <div class="notebook-actions">
+        <button class="book-nav-btn" id="prevPageBtn" type="button">&larr; 前のページ</button>
+        <button class="book-nav-btn" id="nextPageBtn" type="button">次のページ &rarr;</button>
+        <button class="close-desk-btn" id="closeNotebookBtn" type="button">&times; 机に戻る</button>
+      </div>
+    </div>
+
+    <div class="book-cover">
+      <div class="book-spread" id="bookSpread">
+        <div class="book-page book-page-left" id="leftPage"></div>
+        <div class="book-page book-page-right" id="rightPage"></div>
+
+        <div class="book-spine" aria-hidden="true">
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+          <span class="spine-ring"></span>
+        </div>
+
+        <div class="flip-sheet" id="flipSheet" aria-hidden="true">
+          <div class="flip-face flip-front book-page" id="flipFront"></div>
+          <div class="flip-face flip-back book-page" id="flipBack"></div>
+        </div>
+
+        <div class="edge-flip-zone edge-flip-prev" id="edgePrev" title="前のページへ">&lsaquo;</div>
+        <div class="edge-flip-zone edge-flip-next" id="edgeNext" title="次のページへ">&rsaquo;</div>
+
+        <div class="dog-ear-guide">
+          <span class="flip-guide-text" id="flipGuideText">Wheel or Click to Flip &rarr; (1 / 5)</span>
+          <button class="dog-ear-corner" id="dogEarBtn" type="button" aria-label="次のページをめくる" title="クリックでページをめくる"></button>
+        </div>
+      </div>
+
+      <!-- Mobile Single Open-Book Viewport (Camera Pan inside Spread + 3D Page Flip between Works) -->
+      <div class="mobile-pan-viewport" id="mobilePanViewport">
+        <div class="mobile-pan-rig" id="mobilePanRig">
+          <div class="mobile-pan-track" id="mobilePanTrack">
+            <div class="mobile-book-leaf is-left-page" id="mobileLeftLeaf"></div>
+            <div class="mobile-book-leaf is-right-page" id="mobileRightLeaf"></div>
+            <div class="mobile-flip-sheet" id="mobileFlipSheet" aria-hidden="true">
+              <div class="mobile-flip-face mobile-flip-front mobile-book-leaf" id="mobileFlipFront"></div>
+              <div class="mobile-flip-face mobile-flip-back mobile-book-leaf" id="mobileFlipBack"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Camera-Pan / Turn Control Bar -->
+    <div class="mobile-pan-bar" id="mobilePanBar">
+      <button class="mobile-pan-arrow" id="mobilePrevBtn" type="button">&larr; 前をめくる</button>
+      <span class="mobile-pan-status" id="mobilePanStatus">左ページ（写真・概要） 1/5</span>
+      <button class="mobile-pan-arrow" id="mobileNextBtn" type="button">右ページ &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     OVERLAY 2: VR PORTFOLIO GUIDANCE MODAL
+========================================================================= -->
+<div class="overlay-backdrop" id="vrOverlay" role="dialog" aria-modal="true" aria-label="VRポートフォリオ空間案内">
+  <div class="desk-card-modal vr-modal-card">
+    <button class="modal-close-x" data-close-overlay aria-label="閉じる">&times;</button>
+    <span class="vr-badge">VR SPACE / COMPARISON EXPERIMENT</span>
+    <h2>VRポートフォリオ空間へ移動</h2>
+    <p>
+      現在閲覧している「Web 3Dデスク型ポートフォリオ」との比較体験用として、Meta Quest / WebXR 等で体験できる <strong>VRポートフォリオ空間</strong> を制作しています。<br>
+      別タブからVR空間へアクセスし、空間内での作品鑑賞を体験したあと、卒業研究アンケートへのご協力をお願いいたします。
+    </p>
+    <div class="vr-cta-stack">
+      <!-- ★VRポートフォリオ空間のURLを公開先URLに差し替えてください -->
+      <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer">
+        VRポートフォリオ空間を開く（別タブ） &#8599;
+      </a>
+      <!-- ★卒業研究アンケート（Googleフォーム等）のURLに差し替えてください -->
+      <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer">
+        卒業研究 比較評価アンケートへ回答する &#8599;
+      </a>
+    </div>
+    <button class="book-nav-btn" style="width:100%" data-close-overlay type="button">&larr; クリエイターの机に戻る</button>
+  </div>
+</div>
+
+<!-- =========================================================================
+     OVERLAY 3: PROFILE / CONTACT MEMO MODAL
+========================================================================= -->
+<div class="overlay-backdrop" id="profileOverlay" role="dialog" aria-modal="true" aria-label="プロフィールと技術スタック">
+  <div class="desk-card-modal profile-modal-card">
+    <button class="modal-close-x" data-close-overlay aria-label="閉じる">&times;</button>
+    <span class="sticky-cat" style="--theme-color:#D97706">PROFILE / CONTACT</span>
+    <h2>制作テーマと技術スタック</h2>
+    <p>
+      画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
+      また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
+    </p>
+    <div class="profile-skills">
+      <span class="profile-skill-pill">Unity / C#</span>
+      <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
+      <span class="profile-skill-pill">TouchDesigner</span>
+      <span class="profile-skill-pill">VIVE Tracker</span>
+      <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
+      <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
+      <span class="profile-skill-pill">Three.js / WebGL</span>
+      <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+    </div>
+    <div class="profile-contact-box">
+      <strong>CONTACT（お問い合わせ）</strong><br>
+      <!-- ★ご自身の連絡先メールアドレスやSNSアカウントに差し替えてください -->
+      Email: your.email@example.com<br>
+      Portfolio: Spatial &amp; xR / Video Production Works (2024–2026)
+    </div>
+    <button class="close-desk-btn" style="width:100%; background:#26221e;" data-close-overlay type="button">&larr; 机に戻る</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. ALL PORTFOLIO DATA (MEDIA ART: 5, MR: 4, MOVIE: 7)
+============================================================================ */
+const NOTEBOOKS = {
+  media: {
+    id: 'media',
+    title: 'MEDIA ART',
+    subtitle: '空間演出・センサー系 5作品',
+    coverColor: '#00A8E8',
+    type: 'interactive',
+    pages: [
+      {
+        title: "海中フォトスポット",
+        themeColor: "#00A8E8",
+        categoryName: "MEDIA ART / 空間・視覚の拡張",
+        catch: "透明スクリーンと壁の間に入り、海の中で魚と写真が撮れる参加型空間演出",
+        mainImg: "work01_main.jpg",
+        subImg: "work01_sub.jpg",
+        tags: ["#ポリッドスクリーン", "#空間演出", "#参加型アート", "#キッズ向け"],
+        step1: "スクリーンと壁の間に入る・魚を描く",
+        step2: "透明膜(ポリッド)と壁面への多重投影",
+        step3: "海中に包まれる立体フォト空間が出現",
+        desc: "2024年6月に開催された「こどもフェスティバル」への出展作品です。透明な「ポリッドスクリーン」を空間の手前に設置し、奥の壁面には海中の背景映像、手前の透明スクリーンには泳ぐ生き物の映像を投影しました。\n\n壁とスクリーンの間に入ることで、前後から映像に挟まれ、まるで海の中に潜っているような立体的な写真が撮影できます。さらに来場した子どもたち自身が描いた海の生き物のイラストを取り込み、一緒に泳がせて撮影できる参加型の仕掛けも実装しました。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="60" y="20" width="12" height="100" fill="#1e3a5f" rx="2"/>
+            <text x="66" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">奥の壁(背景)</text>
+            <rect x="200" y="20" width="6" height="100" fill="#00e5ff" opacity="0.7" rx="2"/>
+            <text x="203" y="135" fill="#00e5ff" font-size="10" text-anchor="middle">透明スクリーン</text>
+            <circle cx="130" cy="60" r="10" fill="#f0f4f8"/>
+            <rect x="120" y="74" width="20" height="35" rx="6" fill="#f0f4f8"/>
+            <text x="130" y="135" fill="#f0f4f8" font-size="10" text-anchor="middle">体験者</text>
+            <circle cx="203" cy="50" r="8" fill="#ff4d8d" style="animation: floatUp 2.5s infinite;"/>
+            <circle cx="203" cy="85" r="6" fill="#00e5ff" style="animation: floatUp 3s infinite 0.5s;"/>
+            <path d="M 280 70 L 350 70" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="370" y="30" width="90" height="80" rx="8" fill="#0f2942" stroke="#00e5ff" stroke-width="2"/>
+            <circle cx="415" cy="62" r="8" fill="#f0f4f8"/>
+            <circle cx="395" cy="55" r="5" fill="#ff4d8d"/>
+            <circle cx="435" cy="80" r="6" fill="#00e5ff"/>
+            <text x="415" y="125" fill="#00e5ff" font-size="10" text-anchor="middle">立体的な海中写真に</text>
+          </svg>`
+      },
+      {
+        title: "七夕フォトスポット",
+        themeColor: "#7B61FF",
+        categoryName: "MEDIA ART / 空間・視覚の拡張",
+        catch: "短時間でも季節の没入体験ができる、オープンキャンパス向け多重投影スポット",
+        mainImg: "work02_main.jpg",
+        subImg: "work02_sub.jpg",
+        tags: ["#ポリッドスクリーン", "#オープンキャンパス", "#空間演出", "#シーズナル"],
+        step1: "笹や天の川の映像レイヤーの中に入る",
+        step2: "ポリッドスクリーンへの七夕素材投影",
+        step3: "短時間で幻想的な七夕の記念撮影が可能に",
+        desc: "「海中フォトスポット」の構造をベースに、オープンキャンパスでの展示・説明用に再構成した作品です。\n\nオープンキャンパスでは来場者が1つのブースに滞在する時間が限られているため、その場でイラストを描いてもらう工程を省き、あらかじめ制作した天の川や短冊、星々のオリジナル七夕素材を投影しました。仕組みの分かりやすさと、立ち寄ってすぐに体験・撮影できるテンポの良さを両立させています。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="80" y="25" width="10" height="90" fill="#1e1b4b"/>
+            <rect x="190" y="25" width="6" height="90" fill="#b565ff" opacity="0.8"/>
+            <circle cx="135" cy="65" r="10" fill="#f0f4f8"/>
+            <rect x="125" y="78" width="20" height="30" rx="5" fill="#f0f4f8"/>
+            <polygon points="193,40 196,48 204,48 198,53 200,61 193,56 186,61 188,53 182,48 190,48" fill="#fde047" style="animation: pulseGlow 2s infinite;"/>
+            <path d="M 240 70 L 310 70" stroke="#b565ff" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="330" y="30" width="110" height="80" rx="8" fill="#1e1b4b" stroke="#b565ff" stroke-width="2"/>
+            <text x="385" y="75" fill="#fde047" font-size="12" text-anchor="middle">★ 天の川レイヤー ★</text>
+            <text x="385" y="125" fill="#b565ff" font-size="10" text-anchor="middle">すぐ撮れる季節体験</text>
+          </svg>`
+      },
+      {
+        title: "推し活フォトスポット",
+        themeColor: "#F43F5E",
+        categoryName: "MEDIA ART / 空間・視覚の拡張",
+        catch: "デュアルモニター×小型透明スクリーンで、推しのグッズにエフェクトを重ねる卓上装置",
+        mainImg: "work03_main.jpg",
+        subImg: "work03_sub.jpg",
+        tags: ["#小型ポリッドスクリーン", "#デュアルモニター", "#推し活", "#プロダクト設計"],
+        step1: "モニターと透明スクリーンの間にグッズを置く",
+        step2: "前後2画面の映像レイヤー合成",
+        step3: "正面から見るとグッズと映像が融合して撮影可能",
+        desc: "大型設備が必要だった「海中フォトスポット」の仕組みを、卓上サイズへと小型化した作品です。\n\n背面のメインモニターと手前の小型ポリッドスクリーンの間に、アクリルスタンドやぬいぐるみなどの「推しグッズ」を配置します。正面からカメラで覗くと、背景・実物のグッズ・手前の光エフェクトが3層に重なり、CG合成なしで立体的な「推し活写真」をその場で撮影できます。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="70" y="30" width="10" height="80" fill="#334155" stroke="#94a3b8"/>
+            <text x="75" y="125" fill="#94a3b8" font-size="9" text-anchor="middle">背面モニター</text>
+            <rect x="135" y="55" width="24" height="45" rx="4" fill="#ff4d8d"/>
+            <text x="147" y="125" fill="#ff4d8d" font-size="9" text-anchor="middle">推しグッズ</text>
+            <rect x="210" y="35" width="5" height="75" fill="#00e5ff" opacity="0.85"/>
+            <text x="212" y="125" fill="#00e5ff" font-size="9" text-anchor="middle">小型透明幕</text>
+            <path d="M 245 70 L 315 70" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="335" y="30" width="100" height="80" rx="8" fill="#141822" stroke="#ff4d8d" stroke-width="2"/>
+            <rect x="373" y="50" width="24" height="45" rx="4" fill="#ff4d8d"/>
+            <circle cx="385" cy="70" r="28" fill="none" stroke="#00e5ff" stroke-width="2" style="animation: pulseGlow 2s infinite;"/>
+            <text x="385" y="125" fill="#f0f4f8" font-size="10" text-anchor="middle">3層レイヤー融合</text>
+          </svg>`
+      },
+      {
+        title: "声で花火",
+        themeColor: "#F59E0B",
+        categoryName: "MEDIA ART / 音声×錯視",
+        catch: "声の大きさに連動して花火が打ち上がり、八の字モニターの錯視で奥行きを生む作品",
+        mainImg: "work04_main.jpg",
+        subImg: "work04_sub.jpg",
+        tags: ["#TouchDesigner", "#音声入力", "#錯視ディスプレイ", "#視覚トリック"],
+        step1: "マイクに向かって声を出す・叫ぶ",
+        step2: "TouchDesignerで音量を解析し花火を生成",
+        step3: "八の字配置の2枚モニターで奥行きある夜空が出現",
+        desc: "TouchDesignerを用いて制作した、音声インタラクションと視覚トリックを組み合わせた作品です。マイクが拾った声のボリュームに応じて、打ち上がる花火の個数がリアルタイムに変化します。\n\nディスプレイの設置方法にも工夫を凝らし、2枚のモニターを「八の字」に角度をつけて配置することで、平面の画面でありながら空間に深い奥行きがあるように見える錯視効果を生み出しています。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <circle cx="70" cy="70" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="70" y="74" fill="#fde047" font-size="10" text-anchor="middle">VOICE</text>
+            <circle cx="70" cy="70" r="14" fill="none" stroke="#f59e0b" style="animation: waveExpand 1.8s infinite;"/>
+            <path d="M 115 70 L 185 70" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="220" y1="30" x2="255" y2="105" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+            <line x1="330" y1="30" x2="295" y2="105" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+            <text x="275" y="125" fill="#94a3b8" font-size="10" text-anchor="middle">八の字モニター配置(錯視)</text>
+            <circle cx="275" cy="55" r="16" fill="none" stroke="#ff4d8d" stroke-width="3" stroke-dasharray="4 4" style="animation: pulseGlow 1.5s infinite;"/>
+            <circle cx="275" cy="55" r="8" fill="#fde047" style="animation: pulseGlow 1.5s infinite;"/>
+          </svg>`
+      },
+      {
+        title: "QR動物園",
+        themeColor: "#10B981",
+        categoryName: "MEDIA ART / フィジカル連動",
+        catch: "透明台の下のカメラで造形物のQR座標を読み取り、壁の動物たちと連動させる体験",
+        mainImg: "work05_main.jpg",
+        subImg: "work05_sub.jpg",
+        tags: ["#画像認識", "#QRトラッキング", "#フィジカル連携", "#プロジェクション"],
+        step1: "透明な台の上で動物の造形物を動かす",
+        step2: "台の下のカメラが底面のQR座標をリアルタイム認識",
+        step3: "台上の位置と連動して壁に投影された動物が動く",
+        desc: "現実の「モノ（造形物）」の手触りと、壁面のデジタル映像をリンクさせたフィジカル・インタラクション作品です。\n\n透明なテーブルの下にカメラを仕込み、台の上に置かれた造形物の底面にあるQRコードを常にトラッキングしています。体験者がテーブルの上で造形物を移動させたり回転させたりすると、その座標データを参照して壁に投影された動物たちが生き生きと動き回ります。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="60" y="65" width="140" height="6" fill="#10b981" opacity="0.85"/>
+            <text x="130" y="58" fill="#94a3b8" font-size="9" text-anchor="middle">透明な台</text>
+            <rect x="115" y="38" width="30" height="26" rx="4" fill="#fde047" style="animation: slideX 3s infinite ease-in-out;"/>
+            <polygon points="130,105 118,125 142,125" fill="#94a3b8"/>
+            <text x="130" y="137" fill="#94a3b8" font-size="9" text-anchor="middle">下部カメラ(QR認識)</text>
+            <path d="M 225 70 L 295 70" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="320" y="25" width="120" height="90" rx="8" fill="#141822" stroke="#10b981" stroke-width="2"/>
+            <circle cx="380" cy="70" r="14" fill="#fde047" style="animation: slideX 3s infinite ease-in-out;"/>
+            <text x="380" y="130" fill="#10b981" font-size="10" text-anchor="middle">座標が連動して動物が移動</text>
+          </svg>`
+      }
+    ]
+  },
+
+  mr: {
+    id: 'mr',
+    title: 'MR',
+    subtitle: 'Quest 3・複合現実系 4作品',
+    coverColor: '#7B61FF',
+    type: 'interactive',
+    pages: [
+      {
+        title: "アイスキャッチ",
+        themeColor: "#14B8A6",
+        categoryName: "MR / 身体トラッキング",
+        catch: "カメラ映像の自分とVIVEトラッカーが連動し、画面上から降るアイスを集める体感ゲーム",
+        mainImg: "work06_main.jpg",
+        subImg: "work06_sub.jpg",
+        tags: ["#VIVEトラッカー", "#体感覚ゲーム", "#カメラ連動", "#プロジェクション"],
+        step1: "トラッカーを持って壁の映像の前で左右に動く",
+        step2: "カメラ映像の自分とVIVEの空間座標を同期",
+        step3: "画面上から降ってくるアイスをキャッチして得点",
+        desc: "空間位置トラッキング技術（VIVEトラッカー）とリアルタイムカメラ映像を組み合わせた、全身を使って遊ぶ体感型ゲームです。\n\nカメラが捉えたプレイヤー自身の姿がそのまま壁面に投影され、そこにデジタルのアイスが上から次々と降ってきます。プレイヤーが実際に左右へステップして移動すると、VIVEトラッカーの座標と映像内のプレイヤーが連動し、アイスをキャッチすることができます。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="110" y="20" width="280" height="100" rx="8" fill="#141822" stroke="#14b8a6" stroke-width="2"/>
+            <polygon points="180,35 190,35 185,50" fill="#ff4d8d" style="animation: dropDown 2s infinite;"/>
+            <polygon points="250,35 260,35 255,50" fill="#00e5ff" style="animation: dropDown 2.4s infinite 0.6s;"/>
+            <polygon points="310,35 320,35 315,50" fill="#fde047" style="animation: dropDown 1.8s infinite 1.1s;"/>
+            <g style="animation: slideX 2.5s infinite ease-in-out;">
+              <circle cx="250" cy="82" r="8" fill="#f0f4f8"/>
+              <rect x="240" y="92" width="20" height="22" rx="4" fill="#f0f4f8"/>
+              <circle cx="264" cy="95" r="4" fill="#14b8a6"/>
+            </g>
+            <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">自分の移動と連動してアイスをキャッチ</text>
+          </svg>`
+      },
+      {
+        title: "MRプレゼント",
+        themeColor: "#FB7185",
+        categoryName: "MR / ハンドトラッキング",
+        catch: "現実の部屋に空からプレゼントが降り、片手で掴んで両手で叩くと中身が飛び出すMR体験",
+        mainImg: "work07_main.jpg",
+        subImg: "work07_sub.jpg",
+        tags: ["#MetaQuest3", "#MR", "#ハンドトラッキング", "#物理インタラクション"],
+        step1: "落ちてきた箱を片手で掴み、両手でパンッと叩く",
+        step2: "Quest 3のパススルーとハンドトラッキング認識",
+        step3: "現実の部屋の中で箱が弾け、プレゼントが出現",
+        desc: "Meta Quest 3のパススルー機能とハンドトラッキングを活用したMR（複合現実）アプリです。ゴーグル越しに見えている普段の現実空間の天井から、デジタルのプレゼント箱が降ってきます。\n\nコントローラーを使わず素手で箱を片手でキャッチし、もう片方の手と合わせて「両手で叩く」アクションを行うことで、箱が弾けて中からプレゼントが飛び出す直感的な手触りをデザインしました。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="130" y="20" width="240" height="100" rx="8" fill="#141822" stroke="#fb7185" stroke-width="2"/>
+            <rect x="235" y="55" width="30" height="30" rx="4" fill="#fb7185" style="animation: pulseGlow 1.5s infinite;"/>
+            <rect x="200" y="60" width="12" height="22" rx="4" fill="#f0f4f8" style="animation: clapLeft 1.5s infinite;"/>
+            <rect x="288" y="60" width="12" height="22" rx="4" fill="#f0f4f8" style="animation: clapRight 1.5s infinite;"/>
+            <circle cx="250" cy="40" r="5" fill="#fde047" style="animation: floatUp 1.5s infinite;"/>
+            <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">現実空間で箱を掴み、両手で叩いて開封</text>
+          </svg>`
+      },
+      {
+        title: "竪穴住居にテレポート",
+        themeColor: "#D97706",
+        categoryName: "MR / ジェスチャー空間切替",
+        catch: "手を叩くジェスチャーを合図に、現実の部屋から360度実写の竪穴住居へ瞬間移動するMR",
+        mainImg: "work08_main.jpg",
+        subImg: "work08_sub.jpg",
+        tags: ["#MetaQuest3", "#MR", "#360度映像", "#ジェスチャー操作"],
+        step1: "現実空間が見えている状態で「手を叩く」",
+        step2: "クラップ動作（両手の接触）をトリガー認識",
+        step3: "視界が一瞬で360度カメラ撮影の竪穴住居へ切替",
+        desc: "現実空間（MR）と実写360度空間（VR）を、身体的なアクションひとつでシームレスに行き来できる体験アプリです。\n\n起動時はMeta Quest 3のパススルーによって目の前の現実の部屋が見えていますが、体験者が「手を叩く」ことで空間が切り替わり、360度カメラで撮影したリアルな竪穴住居の内部へと瞬時にテレポートします。ボタン操作ではなく「手を叩く」という儀式的な動作をトリガーにすることで、タイムスリップしたような没入感を高めています。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="60" y="25" width="120" height="85" rx="8" fill="#1e293b" stroke="#94a3b8"/>
+            <text x="120" y="72" fill="#94a3b8" font-size="11" text-anchor="middle">現実の部屋(MR)</text>
+            <g transform="translate(250, 68)">
+              <rect x="-22" y="-12" width="10" height="24" rx="4" fill="#00e5ff" style="animation: clapLeft 1.6s infinite;"/>
+              <rect x="12" y="-12" width="10" height="24" rx="4" fill="#00e5ff" style="animation: clapRight 1.6s infinite;"/>
+              <text x="0" y="30" fill="#00e5ff" font-size="10" text-anchor="middle">手を叩く！</text>
+            </g>
+            <rect x="320" y="25" width="120" height="85" rx="8" fill="#2e1d12" stroke="#fde047" stroke-width="2"/>
+            <polygon points="380,40 345,85 415,85" fill="#92400e" stroke="#fde047"/>
+            <text x="380" y="102" fill="#fde047" font-size="10" text-anchor="middle">360°竪穴住居へ切替</text>
+          </svg>`
+      },
+      {
+        title: "じゃがへん",
+        themeColor: "#EAB308",
+        categoryName: "MR / 顔認識コミュニケーション",
+        catch: "Quest 3のカメラ越しに見た相手の顔に、リアルタイムでジャガイモが追尾するユーモアMR",
+        mainImg: "work09_main.jpg",
+        subImg: "work09_sub.jpg",
+        tags: ["#MetaQuest3", "#MR", "#顔認識・追尾", "#ユーモア"],
+        step1: "Quest 3をかぶって目の前の人物を見る",
+        step2: "カメラ映像から人物の顔位置をリアルタイム検出",
+        step3: "現実の相手の顔にジャガイモ画像が追尾して重なる",
+        desc: "Meta Quest 3のパススルーカメラ映像を解析し、現実空間にいる人物の顔にユーモラスな加工を施すMRアプリです。\n\nゴーグルをかぶって周囲を見渡すと、視界に映った人の顔を自動検出し、その人の動きに合わせてジャガイモの画像がピタッと追尾します。ヘッドセットをかぶっている本人と、周囲にいる人との間に自然と笑いが生まれるコミュニケーションツールとしての側面を持っています。",
+        svg: `
+          <svg viewBox="0 0 500 140">
+            <rect x="130" y="20" width="240" height="100" rx="8" fill="#141822" stroke="#eab308" stroke-width="2"/>
+            <g style="animation: slideX 3s infinite ease-in-out;">
+              <rect x="235" y="80" width="30" height="35" rx="6" fill="#94a3b8"/>
+              <ellipse cx="250" cy="60" rx="16" ry="20" fill="#d97706" stroke="#fde047" stroke-width="2"/>
+              <circle cx="245" cy="55" r="1.5" fill="#78350f"/>
+              <circle cx="256" cy="64" r="1.5" fill="#78350f"/>
+              <rect x="228" y="36" width="44" height="48" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 2"/>
+            </g>
+            <text x="250" y="135" fill="#94a3b8" font-size="10" text-anchor="middle">現実の人物の顔を検出してジャガイモが追尾</text>
+          </svg>`
+      }
+    ]
+  },
+
+  /* =========================================================================
+     ノート③：MOVIE（動画編集・映像制作実績 計7本）
+     【YouTube動画の差し替え方法】
+     youtubeUrl のダミーID（DUMMY_CHORUS_01 等）をご自身の動画IDに書き換えてください。
+  ========================================================================= */
+  movie: {
+    id: 'movie',
+    title: 'MOVIE',
+    subtitle: '動画編集・映像制作実績 7本',
+    coverColor: '#4F46E5',
+    type: 'movie',
+    pages: [
+      {
+        title: "コーラスサークル 活動記録 #1",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / コーラスサークル (1/3)",
+        // ★「DUMMY_CHORUS_01」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_CHORUS_01",
+        catch: "サークルの日々の練習風景や公演の様子をまとめた活動記録映像の編集",
+        tags: ["#動画編集", "#記録映像", "#コーラスサークル", "#公演収録"],
+        step1: "練習風景・公演本番の素材を整理・選別",
+        step2: "歌声と場面の空気感に合わせたカット編集",
+        step3: "メンバーの表情と一体感が伝わる記録映像を完成",
+        desc: "コーラスサークルの練習風景や公演の様子を記録した映像の編集作品（1本目）です。\n\n現場の温かい雰囲気やメンバー一人ひとりの表情、本番に向けて積み上げてきたプロセスが伝わるよう、テンポの良いカット構成と自然な音の繋ぎを意識して編集しました。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="40" y="30" width="90" height="60" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+            <text x="85" y="64" fill="#c7d2fe" font-size="10" text-anchor="middle">練習・公演素材</text>
+            <path d="M 145 60 L 195 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="205" y="25" width="120" height="70" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2"/>
+            <rect x="220" y="42" width="38" height="12" rx="3" fill="#4f46e5"/>
+            <rect x="264" y="42" width="46" height="12" rx="3" fill="#00e5ff"/>
+            <rect x="220" y="60" width="90" height="10" rx="3" fill="#a855f7" style="animation: pulseGlow 2s infinite;"/>
+            <text x="265" y="86" fill="#c7d2fe" font-size="9" text-anchor="middle">タイムライン編集</text>
+            <path d="M 335 60 L 375 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="385" y="30" width="80" height="60" rx="6" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="418,48 438,60 418,72" fill="#fff"/>
+            <text x="425" y="106" fill="#38bdf8" font-size="9" text-anchor="middle">活動記録映像</text>
+          </svg>`
+      },
+      {
+        title: "コーラスサークル 活動記録 #2",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / コーラスサークル (2/3)",
+        // ★「DUMMY_CHORUS_02」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_CHORUS_02",
+        catch: "ステージ公演の記録映像を中心に、ハーモニーの盛り上がりに合わせた映像編集",
+        tags: ["#動画編集", "#ステージ記録", "#コーラスサークル", "#音合わせ"],
+        step1: "ステージ映像と収録音声の同期・整音",
+        step2: "楽曲のフレーズや転調に合わせた画角切替",
+        step3: "演奏の臨場感を残した公演アーカイブ映像に",
+        desc: "コーラスサークルの練習・公演記録映像の編集作品（2本目）です。\n\n合唱ならではのハーモニーの重なりや楽曲のダイナミクスを損なわないよう、音声と映像のタイミングを丁寧に合わせながら、見返したときに当日の感動が蘇る構成に仕上げています。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="45" y="32" width="110" height="58" rx="6" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+            <text x="100" y="65" fill="#e0e7ff" font-size="10" text-anchor="middle">ステージ収録映像</text>
+            <path d="M 168 60 L 210 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="220" y="25" width="110" height="72" rx="8" fill="#1e1b4b" stroke="#00e5ff" stroke-width="2"/>
+            <path d="M 236 62 Q 250 38 264 62 T 292 62 T 316 62" fill="none" stroke="#00e5ff" stroke-width="2.5" style="animation: pulseGlow 1.8s infinite;"/>
+            <text x="275" y="88" fill="#a5b4fc" font-size="9" text-anchor="middle">ハーモニー同期編集</text>
+            <path d="M 342 60 L 378 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="388" y="32" width="76" height="58" rx="6" fill="#312e81" stroke="#a855f7" stroke-width="2"/>
+            <polygon points="419,49 437,61 419,73" fill="#fff"/>
+          </svg>`
+      },
+      {
+        title: "コーラスサークル 活動記録 #3",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / コーラスサークル (3/3)",
+        // ★「DUMMY_CHORUS_03」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_CHORUS_03",
+        catch: "活動のハイライトを凝縮し、振り返り・広報用にも見やすく仕上げた記録映像",
+        tags: ["#動画編集", "#ダイジェスト", "#コーラスサークル", "#テロップ演出"],
+        step1: "年間の練習・イベントから印象的なシーンを抽出",
+        step2: "見やすいテロップとリズム感のあるトランジション設計",
+        step3: "新歓・広報・記録として活用できる1本に集約",
+        desc: "コーラスサークルの活動記録映像の編集作品（3本目）です。\n\n初めて見る人にもサークルの魅力が伝わるよう、ダイジェスト構成やテロップの視認性、BGM・歌声のバランスにこだわって編集しました。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="40" y="26" width="70" height="32" rx="4" fill="#312e81" stroke="#818cf8"/>
+            <rect x="40" y="66" width="70" height="32" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+            <text x="75" y="46" fill="#e0e7ff" font-size="9" text-anchor="middle">練習クリップ</text>
+            <text x="75" y="86" fill="#bae6fd" font-size="9" text-anchor="middle">公演クリップ</text>
+            <path d="M 124 60 L 188 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="200" y="26" width="130" height="72" rx="8" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+            <text x="265" y="58" fill="#fde047" font-size="10" text-anchor="middle">ハイライト構成 + テロップ</text>
+            <rect x="220" y="70" width="90" height="8" rx="4" fill="#4f46e5" style="animation: pulseGlow 2s infinite;"/>
+            <path d="M 342 60 L 382 60" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="392" y="32" width="74" height="58" rx="6" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="423,49 441,61 423,73" fill="#fff"/>
+          </svg>`
+      },
+      {
+        title: "サウンドゼミ サマーライブ映像",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / サウンドゼミ (1/3)",
+        // ★「DUMMY_SOUND_01」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_SOUND_01",
+        catch: "サマーライブのマルチカメラ編集・音響のリズムに合わせたダイナミックなカット割り",
+        tags: ["#マルチカメラ編集", "#サウンドゼミ", "#サマーライブ", "#音響同期"],
+        step1: "複数カメラ映像とライン収録音源を正確に同期",
+        step2: "ドラムやソロのキメに合わせてアングルをスイッチング",
+        step3: "ライブ会場の熱量と迫力を映像として再現",
+        desc: "サウンドゼミのサマーライブにおけるライブ映像編集作品です。\n\n複数のカメラで撮影された素材と高音質なライブ音源を同期させ、演奏のリズムや各楽器のソロパート、会場の盛り上がりに合わせたマルチカメラのカット割り編集を行いました。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="40" y="20" width="76" height="24" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+            <text x="78" y="36" fill="#38bdf8" font-size="9" text-anchor="middle">CAM A (引き)</text>
+            <rect x="40" y="52" width="76" height="24" rx="4" fill="#1e293b" stroke="#818cf8"/>
+            <text x="78" y="68" fill="#a5b4fc" font-size="9" text-anchor="middle">CAM B (寄り)</text>
+            <rect x="40" y="84" width="76" height="24" rx="4" fill="#1e293b" stroke="#f472b6"/>
+            <text x="78" y="100" fill="#f9a8d4" font-size="9" text-anchor="middle">CAM C (演奏)</text>
+            <path d="M 128 64 L 190 64" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="200" y="24" width="128" height="80" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2"/>
+            <text x="264" y="48" fill="#fde047" font-size="10" text-anchor="middle">マルチカム切替</text>
+            <rect x="218" y="62" width="26" height="12" rx="2" fill="#38bdf8"/>
+            <rect x="248" y="62" width="26" height="12" rx="2" fill="#818cf8"/>
+            <rect x="278" y="62" width="32" height="12" rx="2" fill="#f472b6" style="animation: pulseGlow 1.4s infinite;"/>
+            <text x="264" y="92" fill="#94a3b8" font-size="9" text-anchor="middle">ビート・音響同期</text>
+            <path d="M 340 64 L 380 64" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="390" y="34" width="76" height="60" rx="6" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="421,52 439,64 421,76" fill="#fff"/>
+          </svg>`
+      },
+      {
+        title: "サウンドゼミ ゼミコン映像",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / サウンドゼミ (2/3)",
+        // ★「DUMMY_SOUND_02」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_SOUND_02",
+        catch: "ゼミコンサートのマルチカメラ編集・演奏とステージ照明に寄り添うカット構成",
+        tags: ["#マルチカメラ編集", "#ゼミコン", "#サウンドゼミ", "#ライブ編集"],
+        step1: "マルチカメラ素材の色味・露出バランスを統一",
+        step2: "楽曲の静と動に応じた緩急あるカット割りを設計",
+        step3: "演奏者の熱演と照明演出が映えるライブ映像を完成",
+        desc: "サウンドゼミのゼミコンサート（ゼミコン）におけるライブ映像編集作品です。\n\n複数カメラ間の色調補正で統一感を出しつつ、楽曲の構成（Aメロ・サビ・間奏など）や照明の変化に合わせてスイッチングの緩急をコントロールしています。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="44" y="28" width="96" height="72" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+            <text x="92" y="60" fill="#c7d2fe" font-size="10" text-anchor="middle">複数アングル</text>
+            <text x="92" y="76" fill="#94a3b8" font-size="9" text-anchor="middle">+ ライブ音源</text>
+            <path d="M 152 64 L 200 64" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="210" y="24" width="124" height="80" rx="8" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+            <circle cx="242" cy="56" r="10" fill="#38bdf8" opacity="0.8" style="animation: pulseGlow 1.8s infinite;"/>
+            <circle cx="272" cy="56" r="10" fill="#a855f7" opacity="0.8" style="animation: pulseGlow 1.8s infinite 0.4s;"/>
+            <circle cx="302" cy="56" r="10" fill="#f472b6" opacity="0.8" style="animation: pulseGlow 1.8s infinite 0.8s;"/>
+            <text x="272" y="88" fill="#e9d5ff" font-size="9" text-anchor="middle">照明・音に同期した緩急</text>
+            <path d="M 346 64 L 382 64" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="392" y="34" width="74" height="60" rx="6" fill="#312e81" stroke="#a855f7" stroke-width="2"/>
+            <polygon points="422,52 440,64 422,76" fill="#fff"/>
+          </svg>`
+      },
+      {
+        title: "サウンドゼミ ライブ・イベント映像 #3",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / サウンドゼミ (3/3)",
+        // ★「DUMMY_SOUND_03」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_SOUND_03",
+        catch: "ライブ・イベントのマルチカメラ編集・各パートの見せ場を引き立てる映像制作",
+        tags: ["#マルチカメラ編集", "#イベント映像", "#サウンドゼミ", "#カット割り"],
+        step1: "各パートの演奏ハイライトとカメラワークを分析",
+        step2: "音の立ち上がりに合わせた精密なカット点調整",
+        step3: "ステージ全体の一体感と迫力が伝わる映像に仕上げ",
+        desc: "サウンドゼミのライブ・イベント映像編集作品（3本目）です。\n\n演奏者の表情や手元のテクニック、ステージ全体のスケール感をバランスよく織り交ぜ、音響と映像が一体となって心地よく視聴できるカット割りを追求しました。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <rect x="44" y="30" width="96" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="92" y="68" fill="#bae6fd" font-size="10" text-anchor="middle">イベント収録</text>
+            <path d="M 152 64 L 200 64" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="210" y="24" width="124" height="80" rx="8" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="226" y1="68" x2="226" y2="48" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+            <line x1="244" y1="68" x2="244" y2="38" stroke="#818cf8" stroke-width="5" stroke-linecap="round" style="animation: pulseGlow 1.2s infinite;"/>
+            <line x1="262" y1="68" x2="262" y2="44" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/>
+            <line x1="280" y1="68" x2="280" y2="34" stroke="#f472b6" stroke-width="5" stroke-linecap="round" style="animation: pulseGlow 1.5s infinite;"/>
+            <line x1="298" y1="68" x2="298" y2="50" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+            <line x1="316" y1="68" x2="316" y2="42" stroke="#818cf8" stroke-width="5" stroke-linecap="round"/>
+            <text x="272" y="92" fill="#c7d2fe" font-size="9" text-anchor="middle">音響レベル連動カット</text>
+            <path d="M 346 64 L 382 64" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="392" y="34" width="74" height="60" rx="6" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="422,52 440,64 422,76" fill="#fff"/>
+          </svg>`
+      },
+      {
+        title: "オリジナル／楽曲 MV制作",
+        themeColor: "#4F46E5",
+        categoryName: "MOVIE / ミュージックビデオ (MV)",
+        // ★「DUMMY_MV_01」を実際のYouTube動画IDに差し替えてください
+        youtubeUrl: "https://www.youtube.com/embed/DUMMY_MV_01",
+        catch: "楽曲の世界観に合わせた映像構成・エフェクト・タイポグラフィ演出によるMV制作",
+        tags: ["#MV制作", "#映像構成", "#エフェクト編集", "#世界観表現"],
+        step1: "楽曲のテーマ・歌詞・ビート構造から絵コンテを設計",
+        step2: "世界観を強調するカラーグレーディングとエフェクト合成",
+        step3: "音と視覚演出が一体化したミュージックビデオを完成",
+        desc: "楽曲の世界観に合わせて企画構成・エフェクト・編集まで手掛けたミュージックビデオ（MV）作品です。\n\n歌詞のニュアンスやサウンドの展開に寄り添い、カットテンポ・モーショングラフィックス・色調設計を組み合わせて、楽曲の印象を強く残す映像表現を作り込みました。",
+        svg: `
+          <svg viewBox="0 0 500 130">
+            <circle cx="92" cy="64" r="30" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+            <text x="92" y="68" fill="#e0e7ff" font-size="11" text-anchor="middle">♪ MUSIC</text>
+            <circle cx="92" cy="64" r="24" fill="none" stroke="#38bdf8" style="animation: waveExpand 2s infinite;"/>
+            <path d="M 136 64 L 194 64" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="204" y="24" width="132" height="80" rx="8" fill="#1e1b4b" stroke="#f472b6" stroke-width="2"/>
+            <polygon points="270,38 276,52 292,52 279,60 284,74 270,65 256,74 261,60 248,52 264,52" fill="#fde047" style="animation: pulseGlow 1.6s infinite;"/>
+            <text x="270" y="92" fill="#fbcfe8" font-size="9" text-anchor="middle">映像構成 × エフェクト演出</text>
+            <path d="M 348 64 L 384 64" stroke="#f472b6" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="394" y="34" width="72" height="60" rx="6" fill="#312e81" stroke="#f472b6" stroke-width="2"/>
+            <polygon points="424,52 442,64 424,76" fill="#fff"/>
+          </svg>`
+      }
+    ]
+  }
+};
+
+/* ============================================================================
+   2. THREE.JS 3D CREATOR'S DESK SCENE (WARM MINIMAL STUDIO + CUSTOM FBX)
+============================================================================ */
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+const BG_DIM = new THREE.Color(0x090b10);
+const BG_LIT = new THREE.Color(0xeae5dd);
+const AMBIENT_DIM = new THREE.Color(0x3a465c);
+const AMBIENT_LIT = new THREE.Color(0xfff1dc);
+
+// Progression Flag: starts dark (only laptop screen glows softly); after closing Profile, room light switches ON!
+let hasViewedProfile = false;
+let pendingLightSwitchOn = false;
+let lightSwitchAnimActive = false;
+let lightSwitchAnimTime = 0;
+let roomLitProgress = 0;
+const lightSwitchFlashEl = document.getElementById('lightSwitchFlash');
+
+// Subtle synthesized mechanical switch "click" synced to lamp ignition
+function scheduleLightSwitchSound(delaySec = 0.26) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const start = ctx.currentTime + delaySec;
+
+    // Short crisp switch click transient
+    const bufferSize = Math.floor(ctx.sampleRate * 0.025);
+    const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1850;
+    filter.Q.value = 1.6;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.18, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.025);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(start);
+
+    // Soft tactile body thump
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, start);
+    osc.frequency.exponentialRampToValueAtTime(110, start + 0.032);
+    oscGain.gain.setValueAtTime(0.11, start);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, start + 0.035);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.04);
+
+    setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1500);
+  } catch (_) {}
+}
+
+// Realistic studio overhead lamp flicker + warm ignition curve (0 -> flicker -> 1.15 bloom -> 1.00)
+function evaluateLampIgnition(t) {
+  if (t < 0.26) return 0.0;
+  if (t < 0.34) {
+    const p = (t - 0.26) / 0.08;
+    return THREE.MathUtils.lerp(0.0, 0.52, p);
+  }
+  if (t < 0.41) {
+    const p = (t - 0.34) / 0.07;
+    return THREE.MathUtils.lerp(0.52, 0.18, p);
+  }
+  if (t < 0.54) {
+    const p = (t - 0.41) / 0.13;
+    return THREE.MathUtils.lerp(0.18, 1.16, 1 - Math.pow(1 - p, 3));
+  }
+  if (t < 1.18) {
+    const p = (t - 0.54) / 0.64;
+    return THREE.MathUtils.lerp(1.16, 1.0, 1 - Math.pow(1 - p, 2));
+  }
+  return 1.0;
+}
+
+function triggerRoomLightSwitchOn() {
+  hasViewedProfile = true;
+  pendingLightSwitchOn = false;
+  lightSwitchAnimActive = true;
+  lightSwitchAnimTime = 0;
+
+  if (lightSwitchFlashEl) {
+    lightSwitchFlashEl.classList.remove('igniting');
+    void lightSwitchFlashEl.offsetWidth;
+    lightSwitchFlashEl.classList.add('igniting');
+  }
+  scheduleLightSwitchSound(0.26);
+}
+
+scene.background = BG_DIM.clone();
+scene.fog = new THREE.Fog(0x090b10, 14, 38);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+const DEFAULT_CAM_POS = new THREE.Vector3(0.3, 4.35, 6.25);
+const DEFAULT_LOOK_AT = new THREE.Vector3(0.3, 0.62, 0.22);
+
+function updateResponsiveCamera(snapImmediate = false) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / Math.max(h, 1);
+
+  let fov = 38;
+  let camPos;
+  let lookAt;
+
+  if (aspect < 1.0) {
+    fov = Math.min(58, 44 + (1.0 - aspect) * 24);
+    const vFovRad = THREE.MathUtils.degToRad(fov);
+    const targetHalfWidth = 3.72;
+    const dist = Math.min(14.8, Math.max(8.2, targetHalfWidth / (Math.tan(vFovRad / 2) * Math.max(aspect, 0.42))));
+    const viewDir = new THREE.Vector3(0, 0.64, 0.77).normalize();
+    lookAt = new THREE.Vector3(0.28, 0.56, 0.25);
+    camPos = lookAt.clone().addScaledVector(viewDir, dist);
+  } else if (aspect < 1.38) {
+    fov = 40;
+    const vFovRad = THREE.MathUtils.degToRad(fov);
+    const targetHalfWidth = 3.9;
+    const dist = Math.max(7.1, targetHalfWidth / (Math.tan(vFovRad / 2) * aspect));
+    const viewDir = new THREE.Vector3(0, 3.75, 6.0).normalize();
+    lookAt = new THREE.Vector3(0.3, 0.62, 0.22);
+    camPos = lookAt.clone().addScaledVector(viewDir, dist);
+  } else {
+    fov = 38;
+    lookAt = new THREE.Vector3(0.3, 0.62, 0.22);
+    camPos = new THREE.Vector3(0.3, 4.35, 6.25);
+  }
+
+  DEFAULT_CAM_POS.copy(camPos);
+  DEFAULT_LOOK_AT.copy(lookAt);
+
+  camera.fov = fov;
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+
+  if (snapImmediate) {
+    camera.position.copy(DEFAULT_CAM_POS);
+    camera.lookAt(DEFAULT_LOOK_AT);
+  }
+}
+
+updateResponsiveCamera(true);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
+container.appendChild(renderer.domElement);
+
+// --- Studio Lighting (Starts Very Dark -> Smoothly Brightens After Viewing Profile) ---
+const ambientLight = new THREE.AmbientLight(0x3a465c, 0.025);
+scene.add(ambientLight);
+
+const hemiLight = new THREE.HemisphereLight(0xfff6e8, 0xd8cbb8, 0.015);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xffe4c2, 0.015);
+keyLight.position.set(4.5, 10.5, 6.0);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 2048;
+keyLight.shadow.mapSize.height = 2048;
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 26;
+keyLight.shadow.camera.left = -6.5;
+keyLight.shadow.camera.right = 6.5;
+keyLight.shadow.camera.top = 6;
+keyLight.shadow.camera.bottom = -6;
+keyLight.shadow.bias = -0.0002;
+keyLight.shadow.normalBias = 0.035;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xfde6cb, 0.0);
+fillLight.position.set(-5.5, 6.0, -3.0);
+scene.add(fillLight);
+
+// --- Laptop Display Spill Lights (Subtle Localized Glow Onto Nearby Books & Desk) ---
+const laptopScreenLight = new THREE.PointLight(0x99d6ff, 1.55, 6.8, 2.0);
+laptopScreenLight.position.set(-0.32, 1.48, -0.35);
+laptopScreenLight.castShadow = false;
+scene.add(laptopScreenLight);
+
+const laptopDeskBounceLight = new THREE.PointLight(0xbce6ff, 0.42, 3.8, 2.0);
+laptopDeskBounceLight.position.set(-0.32, 0.85, 0.72);
+scene.add(laptopDeskBounceLight);
+
+// --- Procedural Canvas Textures (Keyboard, Laptop Screen, Book Title Labels) ---
+function createKeyboardTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 200;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(0, 0, 512, 200);
+
+  const rows = 5;
+  const cols = 14;
+  const padX = 12, padY = 10;
+  const gap = 6;
+  const keyW = (512 - padX * 2 - gap * (cols - 1)) / cols;
+  const keyH = (200 - padY * 2 - gap * (rows - 1)) / rows;
+
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      if (r === 4 && col >= 4 && col <= 9) {
+        if (col === 4) {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(padX + col * (keyW + gap), padY + r * (keyH + gap), keyW * 6 + gap * 5, keyH);
+        }
+        continue;
+      }
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(padX + col * (keyW + gap), padY + r * (keyH + gap), keyW, keyH);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function createLaptopScreenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const ctx = c.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 1024, 640);
+  grad.addColorStop(0, '#f8fafc');
+  grad.addColorStop(0.55, '#eef2ff');
+  grad.addColorStop(1, '#e0f2fe');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 640);
+
+  ctx.fillStyle = 'rgba(0, 168, 232, 0.12)';
+  ctx.beginPath(); ctx.arc(880, 120, 170, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(123, 97, 255, 0.12)';
+  ctx.beginPath(); ctx.arc(140, 540, 160, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.fillRect(0, 0, 1024, 46);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('●  CREATOR STUDIO OS', 28, 30);
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('PORTFOLIO 2026', 840, 30);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+  ctx.shadowBlur = 28;
+  ctx.fillRect(108, 92, 808, 476);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(108, 92, 808, 44);
+  ['#f43f5e', '#f59e0b', '#10b981'].forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(138 + i * 24, 114, 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText('profile_contact.card', 432, 120);
+
+  const avX = 248, avY = 278;
+  const avGrad = ctx.createLinearGradient(avX - 74, avY - 74, avX + 74, avY + 74);
+  avGrad.addColorStop(0, '#00A8E8');
+  avGrad.addColorStop(1, '#7B61FF');
+  ctx.fillStyle = avGrad;
+  ctx.beginPath(); ctx.arc(avX, avY, 74, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(avX, avY - 18, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(avX, avY + 46, 38, Math.PI, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#0284c7';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('INTERACTIVE & xR / VIDEO CREATOR', 362, 206);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 50px sans-serif';
+  ctx.fillText('PROFILE / CONTACT', 360, 266);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('Unity • Meta Quest 3 • TouchDesigner', 362, 314);
+  ctx.fillText('Polid Screen • VIVE • Video Editing', 362, 348);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(362, 396, 444, 62);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('CLICK SCREEN TO OPEN PROFILE  →', 392, 435);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('✉ Contact / Tech Stack / About Creator', 362, 514);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function createBookLabelStickerTexture(title, subtitle, accentHex, badgeText) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 360;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#fcf8f0';
+  ctx.fillRect(0, 0, 512, 360);
+
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(12, 12, 488, 336);
+
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(36, 38, 198, 44);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(badgeText, 52, 68);
+
+  ctx.fillStyle = '#1e1b18';
+  ctx.font = '900 62px sans-serif';
+  ctx.fillText(title, 36, 178);
+
+  ctx.fillStyle = '#575049';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(subtitle, 36, 236);
+
+  ctx.fillStyle = accentHex;
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('CLICK TO OPEN →', 36, 308);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// --- Clean Matte Warm-White Plastic Desk Surface ---
+const deskTop = new THREE.Mesh(
+  new THREE.BoxGeometry(26, 0.5, 18),
+  new THREE.MeshStandardMaterial({
+    color: 0xf4efe6,
+    roughness: 0.46,
+    metalness: 0.03
+  })
+);
+deskTop.position.set(0, -0.25, 0);
+deskTop.receiveShadow = true;
+scene.add(deskTop);
+
+// --- Interactive Objects Registry ---
+const interactiveObjects = [];
+
+function registerInteractive(config) {
+  const targets = config.hitTargets || [config.group];
+  targets.forEach(t => {
+    t.traverse(child => {
+      if (child.isMesh) {
+        child.userData.interactiveId = config.id;
+      }
+    });
+  });
+  interactiveObjects.push(config);
+}
+
+// 1. Center 3D Laptop (Silver/White Minimal Design + Clickable Display for PROFILE / CONTACT)
+function buildLaptop3D() {
+  const laptopRoot = new THREE.Group();
+  const silverBodyMat = new THREE.MeshStandardMaterial({
+    color: 0xe5e7eb,
+    roughness: 0.28,
+    metalness: 0.36
+  });
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: 0xd1d5db,
+    roughness: 0.32,
+    metalness: 0.42
+  });
+
+  const baseW = 4.7, baseH = 0.14, baseD = 3.15;
+  const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(baseW, baseH, baseD), silverBodyMat);
+  baseMesh.position.set(0, baseH / 2, 0);
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  laptopRoot.add(baseMesh);
+
+  const kbMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.05, 1.48),
+    new THREE.MeshStandardMaterial({ map: createKeyboardTexture(), roughness: 0.65, metalness: 0.08 })
+  );
+  kbMesh.rotation.x = -Math.PI / 2;
+  kbMesh.position.set(0, baseH + 0.004, -0.34);
+  kbMesh.receiveShadow = true;
+  laptopRoot.add(kbMesh);
+
+  const trackpad = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.42, 0.88),
+    new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.32, metalness: 0.2 })
+  );
+  trackpad.rotation.x = -Math.PI / 2;
+  trackpad.position.set(0, baseH + 0.004, 0.96);
+  trackpad.receiveShadow = true;
+  laptopRoot.add(trackpad);
+
+  const hinge = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 3.5, 16),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.5 })
+  );
+  hinge.rotation.z = Math.PI / 2;
+  hinge.position.set(0, baseH + 0.01, -baseD / 2 + 0.08);
+  laptopRoot.add(hinge);
+
+  const lidGroup = new THREE.Group();
+  lidGroup.position.set(0, baseH + 0.02, -baseD / 2 + 0.08);
+  lidGroup.rotation.x = -0.24;
+
+  const lidW = 4.7, lidH = 2.96, lidT = 0.08;
+  const lidBack = new THREE.Mesh(new THREE.BoxGeometry(lidW, lidH, lidT), trimMat);
+  lidBack.position.set(0, lidH / 2, 0);
+  lidBack.castShadow = true;
+  lidBack.receiveShadow = true;
+  lidGroup.add(lidBack);
+
+  const bezel = new THREE.Mesh(
+    new THREE.BoxGeometry(lidW - 0.08, lidH - 0.08, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.25, metalness: 0.2 })
+  );
+  bezel.position.set(0, lidH / 2, lidT / 2 + 0.005);
+  lidGroup.add(bezel);
+
+  const screenTex = createLaptopScreenTexture();
+  const screenMat = new THREE.MeshStandardMaterial({
+    map: screenTex,
+    emissive: 0xffffff,
+    emissiveMap: screenTex,
+    emissiveIntensity: 0.22,
+    roughness: 0.18,
+    metalness: 0.05
+  });
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(lidW - 0.26, lidH - 0.28), screenMat);
+  screenMesh.position.set(0, lidH / 2 + 0.02, lidT / 2 + 0.018);
+  lidGroup.add(screenMesh);
+
+  const screenGlowMat = new THREE.MeshBasicMaterial({
+    color: 0x0284c7,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide
+  });
+  const screenGlowFrame = new THREE.Mesh(new THREE.PlaneGeometry(lidW - 0.12, lidH - 0.12), screenGlowMat);
+  screenGlowFrame.position.set(0, lidH / 2, lidT / 2 + 0.014);
+  lidGroup.add(screenGlowFrame);
+
+  laptopRoot.add(lidGroup);
+  laptopRoot.position.set(-0.32, 0, 0.35);
+  scene.add(laptopRoot);
+
+  registerInteractive({
+    id: 'profile',
+    group: lidGroup,
+    hitTargets: [lidGroup],
+    basePos: lidGroup.position.clone(),
+    baseRot: lidGroup.rotation.clone(),
+    hoverLift: 0,
+    hoverTiltX: 0.03,
+    screenMat,
+    glowMat: screenGlowMat,
+    camPos: new THREE.Vector3(-0.32, 2.05, 3.1),
+    camLook: new THREE.Vector3(-0.32, 1.55, -1.15),
+    tipTitle: 'PROFILE / CONTACT',
+    tipSub: 'ノートPC画面をクリックしてプロフィール・技術スタックを見る',
+    tipColor: '#0284c7'
+  });
+}
+buildLaptop3D();
+
+// 2. Load Custom 3D Book Model (hon.fbx) for All 3 Scrapbooks (MEDIA ART, MR, MOVIE)
+const BOOK_CONFIGS = [
+  {
+    id: 'media',
+    title: 'MEDIA ART',
+    subtitle: '空間演出・センサー 5作品',
+    badgeText: '01 / 5 WORKS',
+    colorHex: '#00A8E8',
+    coverTint: 0x008cc4,
+    x: -2.06,
+    y: 0.14,
+    z: 0.88,
+    rotY: THREE.MathUtils.degToRad(14),
+    rotX: 0,
+    rotZ: 0.02,
+    hoverLift: 0.74,
+    hoverOffsetX: -0.24
+  },
+  {
+    id: 'mr',
+    title: 'MR',
+    subtitle: 'Quest 3・複合現実 4作品',
+    badgeText: '02 / 4 WORKS',
+    colorHex: '#7B61FF',
+    coverTint: 0x674ce6,
+    x: -0.32,
+    y: 0.49,
+    z: 1.06,
+    rotY: THREE.MathUtils.degToRad(-9),
+    rotX: 0.015,
+    rotZ: 0,
+    hoverLift: 0.36,
+    hoverOffsetX: 0
+  },
+  {
+    id: 'movie',
+    title: 'MOVIE',
+    subtitle: '動画編集・MV実績 7本',
+    badgeText: '03 / 7 VIDEOS',
+    colorHex: '#4F46E5',
+    coverTint: 0x4338ca,
+    x: 1.38,
+    y: 0.15,
+    z: 0.78,
+    rotY: THREE.MathUtils.degToRad(21),
+    rotX: 0,
+    rotZ: -0.02,
+    hoverLift: 0.74,
+    hoverOffsetX: 0.24
+  }
+];
+
+function buildAllBooksFromFbx() {
+  const bookGroups = BOOK_CONFIGS.map(cfg => {
+    const group = new THREE.Group();
+    group.position.set(cfg.x, cfg.y, cfg.z);
+    group.rotation.set(cfg.rotX, cfg.rotY, cfg.rotZ);
+    scene.add(group);
+
+    registerInteractive({
+      id: cfg.id,
+      group,
+      basePos: group.position.clone(),
+      baseRot: group.rotation.clone(),
+      hoverLift: cfg.hoverLift,
+      hoverOffsetX: cfg.hoverOffsetX,
+      hoverTiltX: 0.13, // Lift the back edge (奥) upward toward viewer
+      resetRotZOnHover: true,
+      camPos: new THREE.Vector3(cfg.x * 0.78, 2.45, cfg.z + 2.05),
+      camLook: new THREE.Vector3(cfg.x, cfg.y + 0.2, cfg.z),
+      tipTitle: cfg.title + ' ノート',
+      tipSub: cfg.subtitle + '（クリックで開く）',
+      tipColor: cfg.colorHex
+    });
+
+    return { cfg, group };
+  });
+
+  function upgradeBookMaterial(mat, coverTintHex) {
+    if (!mat) return mat;
+    const name = (mat.name || '').toLowerCase();
+    if (name.includes('hon')) {
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(coverTintHex),
+        roughness: 0.58,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+    }
+    if (name.includes('kin')) {
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x3a3d46),
+        roughness: 0.34,
+        metalness: 0.62,
+        side: THREE.DoubleSide
+      });
+    }
+    return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0xf5ecd9),
+      roughness: 0.88,
+      metalness: 0.02,
+      side: THREE.DoubleSide
+    });
+  }
+
+  function populateBooks(templateFbx) {
+    templateFbx.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(templateFbx);
+    const rawSize = rawBox.getSize(new THREE.Vector3());
+    const targetDepth = 1.95;
+    const uniformScale = rawSize.z > 0 ? (targetDepth / rawSize.z) : 0.01;
+
+    bookGroups.forEach(({ cfg, group }) => {
+      const fbxClone = templateFbx.clone(true);
+      const modelWrap = new THREE.Group();
+      modelWrap.add(fbxClone);
+      modelWrap.scale.setScalar(uniformScale);
+
+      modelWrap.updateMatrixWorld(true);
+      const scaledBox = new THREE.Box3().setFromObject(modelWrap);
+      const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+      const scaledSize = scaledBox.getSize(new THREE.Vector3());
+
+      modelWrap.position.set(
+        -scaledCenter.x,
+        -scaledBox.min.y,
+        -scaledCenter.z
+      );
+
+      modelWrap.traverse(child => {
+        if (child.isMesh) {
+          if (!child.geometry.attributes.normal) {
+            child.geometry.computeVertexNormals();
+          }
+          child.material = Array.isArray(child.material)
+            ? child.material.map(m => upgradeBookMaterial(m, cfg.coverTint))
+            : upgradeBookMaterial(child.material, cfg.coverTint);
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.interactiveId = cfg.id;
+        }
+      });
+
+      group.add(modelWrap);
+
+      const stickerTex = createBookLabelStickerTexture(cfg.title, cfg.subtitle, cfg.colorHex, cfg.badgeText);
+      const stickerW = scaledSize.x * 0.68;
+      const stickerD = stickerW * (360 / 512);
+      const stickerMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(stickerW, stickerD),
+        new THREE.MeshStandardMaterial({
+          map: stickerTex,
+          roughness: 0.62,
+          metalness: 0.02,
+          polygonOffset: true,
+          polygonOffsetFactor: -2
+        })
+      );
+      stickerMesh.rotation.x = -Math.PI / 2;
+      stickerMesh.position.set(scaledSize.x * 0.06, scaledSize.y + 0.005, -scaledSize.z * 0.02);
+      stickerMesh.receiveShadow = true;
+      stickerMesh.userData.interactiveId = cfg.id;
+      group.add(stickerMesh);
+    });
+  }
+
+  function parseEmbeddedHon(loader) {
+    if (!window.HON_FBX_BASE64) return;
+    const binStr = atob(window.HON_FBX_BASE64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const parsed = loader.parse(bytes.buffer, '');
+    populateBooks(parsed);
+  }
+
+  if (typeof THREE.FBXLoader === 'function') {
+    const loader = new THREE.FBXLoader();
+    if (window.location.protocol === 'file:' && window.HON_FBX_BASE64) {
+      try {
+        parseEmbeddedHon(loader);
+        return;
+      } catch (err) {
+        console.warn('Fallback hon.fbx parse failed, trying direct load:', err);
+      }
+    }
+    loader.load(
+      './hon.fbx',
+      (fbx) => populateBooks(fbx),
+      undefined,
+      () => {
+        try {
+          parseEmbeddedHon(loader);
+        } catch (err) {
+          console.error('Failed to load hon.fbx:', err);
+        }
+      }
+    );
+  }
+}
+buildAllBooksFromFbx();
+
+// 3. Load Custom 3D VR Headset Model (vr.fbx) at Upper-Right Desk Position
+function buildVRHeadset3D() {
+  const group = new THREE.Group();
+  group.position.set(3.02, 0, -0.82);
+  group.rotation.y = -0.48;
+  scene.add(group);
+
+  registerInteractive({
+    id: 'vr',
+    group,
+    basePos: group.position.clone(),
+    baseRot: group.rotation.clone(),
+    hoverLift: 0.24,
+    hoverTiltX: -0.08,
+    camPos: new THREE.Vector3(2.2, 1.85, 1.45),
+    camLook: new THREE.Vector3(3.02, 0.48, -0.82),
+    tipTitle: 'VR PORTFOLIO 空間',
+    tipSub: '比較体験用VR空間への案内を開く',
+    tipColor: '#0284c7'
+  });
+
+  function upgradeFbxMaterial(mat) {
+    if (!mat) return mat;
+    const c = mat.color ? mat.color.clone() : new THREE.Color(0xe5e7eb);
+    const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    const isDark = lum < 0.2;
+    return new THREE.MeshStandardMaterial({
+      color: isDark ? new THREE.Color(0x181c26) : new THREE.Color(0xf1f5f9),
+      roughness: isDark ? 0.34 : 0.3,
+      metalness: isDark ? 0.22 : 0.1,
+      side: THREE.DoubleSide
+    });
+  }
+
+  function attachNormalizedFbx(fbx) {
+    const modelWrap = new THREE.Group();
+    fbx.rotation.y = Math.PI;
+    modelWrap.add(fbx);
+
+    modelWrap.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(modelWrap);
+    const rawSize = rawBox.getSize(new THREE.Vector3());
+    const targetWidth = 1.82;
+    const uniformScale = rawSize.x > 0 ? (targetWidth / rawSize.x) : 0.09;
+    modelWrap.scale.setScalar(uniformScale);
+
+    modelWrap.updateMatrixWorld(true);
+    const scaledBox = new THREE.Box3().setFromObject(modelWrap);
+    const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+    modelWrap.position.set(
+      -scaledCenter.x,
+      -scaledBox.min.y,
+      -scaledCenter.z
+    );
+
+    modelWrap.traverse(child => {
+      if (child.isMesh) {
+        if (!child.geometry.attributes.normal) {
+          child.geometry.computeVertexNormals();
+        }
+        child.material = Array.isArray(child.material)
+          ? child.material.map(upgradeFbxMaterial)
+          : upgradeFbxMaterial(child.material);
+        child.castShadow = true;
+        child.receiveShadow = true;
+        child.userData.interactiveId = 'vr';
+      }
+    });
+
+    group.add(modelWrap);
+  }
+
+  function parseEmbeddedFallback(loader) {
+    if (!window.VR_FBX_BASE64) return;
+    const binStr = atob(window.VR_FBX_BASE64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const parsed = loader.parse(bytes.buffer, '');
+    attachNormalizedFbx(parsed);
+  }
+
+  if (typeof THREE.FBXLoader === 'function') {
+    const loader = new THREE.FBXLoader();
+    if (window.location.protocol === 'file:' && window.VR_FBX_BASE64) {
+      try {
+        parseEmbeddedFallback(loader);
+        return;
+      } catch (err) {
+        console.warn('Fallback vr.fbx parse failed, trying direct load:', err);
+      }
+    }
+    loader.load(
+      './vr.fbx',
+      (fbx) => attachNormalizedFbx(fbx),
+      undefined,
+      () => {
+        try {
+          parseEmbeddedFallback(loader);
+        } catch (err) {
+          console.error('Failed to load vr.fbx:', err);
+        }
+      }
+    );
+  }
+}
+buildVRHeadset3D();
+
+// --- Fixed Camera State, Proximity Reaction & Idle Poko-Poko Interaction ---
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2(-99, -99);
+let pointerInWindow = false;
+let hoveredItem = null;
+let activeMode = 'desk';
+let lastUserActivityTime = 0;
+const projTempVec = new THREE.Vector3();
+const IDLE_POKO_DELAY_SEC = 3.0;
+const POKO_ORDER = ['media', 'mr', 'movie', 'vr', 'profile'];
+
+const clock = new THREE.Clock();
+const targetCamPos = DEFAULT_CAM_POS.clone();
+const targetLookAt = DEFAULT_LOOK_AT.clone();
+const currentLookAt = DEFAULT_LOOK_AT.clone();
+
+function markUserActivity() {
+  lastUserActivityTime = clock.getElapsedTime();
+}
+
+function getInteractiveMeshes() {
+  const meshes = [];
+  interactiveObjects.forEach(item => {
+    const targets = item.hitTargets || [item.group];
+    targets.forEach(t => {
+      t.traverse(c => { if (c.isMesh) meshes.push(c); });
+    });
+  });
+  return meshes;
+}
+
+window.addEventListener('pointermove', (e) => {
+  markUserActivity();
+  pointerInWindow = true;
+
+  if (activeMode !== 'desk') {
+    hoveredItem = null;
+    renderer.domElement.style.cursor = 'default';
+    return;
+  }
+
+  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+
+  const hits = raycaster.intersectObjects(getInteractiveMeshes(), false);
+  if (hits.length > 0) {
+    const id = hits[0].object.userData.interactiveId;
+    hoveredItem = interactiveObjects.find(i => i.id === id) || null;
+  } else {
+    hoveredItem = null;
+  }
+
+  renderer.domElement.style.cursor = hoveredItem ? 'pointer' : 'default';
+});
+
+window.addEventListener('pointerleave', () => {
+  pointerInWindow = false;
+  hoveredItem = null;
+  pointerNDC.set(-99, -99);
+  renderer.domElement.style.cursor = 'default';
+});
+
+window.addEventListener('pointerdown', markUserActivity, { passive: true });
+window.addEventListener('touchstart', markUserActivity, { passive: true });
+
+renderer.domElement.addEventListener('click', () => {
+  markUserActivity();
+  if (activeMode !== 'desk' || !hoveredItem) return;
+  openTargetById(hoveredItem.id);
+});
+
+renderer.domElement.addEventListener('touchend', (e) => {
+  markUserActivity();
+  if (activeMode !== 'desk' || e.changedTouches.length === 0) return;
+  const touch = e.changedTouches[0];
+  pointerNDC.x = (touch.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+
+  const hits = raycaster.intersectObjects(getInteractiveMeshes(), false);
+  if (hits.length > 0) {
+    const id = hits[0].object.userData.interactiveId;
+    openTargetById(id);
+  }
+});
+
+function handleViewportResize() {
+  updateResponsiveCamera(false);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  if (activeMode === 'desk') {
+    targetCamPos.copy(DEFAULT_CAM_POS);
+    targetLookAt.copy(DEFAULT_LOOK_AT);
+  }
+  if (currentNotebookKey && notebookOverlay.classList.contains('active')) {
+    if (isMobileStackedLayout()) {
+      renderMobileSpread(currentPageIdx, mobileSide);
+    } else {
+      renderStaticSpread(currentPageIdx);
+    }
+    updateNotebookChrome();
+  }
+}
+window.addEventListener('resize', handleViewportResize);
+window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+  const smooth = 1 - Math.exp(-6.2 * dt);
+
+  if (activeMode === 'desk') {
+    targetCamPos.copy(DEFAULT_CAM_POS);
+    targetLookAt.copy(DEFAULT_LOOK_AT);
+  }
+
+  camera.position.lerp(targetCamPos, smooth);
+  currentLookAt.lerp(targetLookAt, smooth);
+  camera.lookAt(currentLookAt);
+
+  // Lighting state driven by `hasViewedProfile` flag & realistic overhead light ignition sequence
+  let litLevel = 0.0;
+  if (lightSwitchAnimActive) {
+    lightSwitchAnimTime += dt;
+    litLevel = evaluateLampIgnition(lightSwitchAnimTime);
+    if (lightSwitchAnimTime >= 1.22) {
+      lightSwitchAnimActive = false;
+      litLevel = 1.0;
+    }
+    roomLitProgress = litLevel;
+  } else {
+    roomLitProgress = hasViewedProfile ? 1.0 : 0.0;
+    litLevel = roomLitProgress;
+  }
+
+  const clampedLit = Math.max(0, Math.min(1, litLevel));
+  const dimFactor = 1 - clampedLit;
+  const screenPulse = Math.sin(elapsed * 2.2) * 0.08;
+
+  scene.background.copy(BG_DIM).lerp(BG_LIT, clampedLit);
+  scene.fog.color.copy(scene.background);
+
+  ambientLight.color.copy(AMBIENT_DIM).lerp(AMBIENT_LIT, clampedLit);
+  ambientLight.intensity = 0.025 + (0.56 - 0.025) * litLevel;
+  hemiLight.intensity = 0.015 + (0.38 - 0.015) * litLevel;
+  keyLight.intensity = 0.015 + (0.96 - 0.015) * litLevel;
+  fillLight.intensity = 0.3 * litLevel;
+  renderer.toneMappingExposure = 0.78 + (0.96 - 0.78) * litLevel;
+
+  laptopScreenLight.intensity = Math.max(0, (1.55 + screenPulse) * dimFactor);
+  laptopDeskBounceLight.intensity = Math.max(0, (0.42 + screenPulse * 0.35) * dimFactor);
+
+  const idleSec = elapsed - lastUserActivityTime;
+  const isIdlePoko = (activeMode === 'desk' && !hoveredItem && !lightSwitchAnimActive && idleSec >= IDLE_POKO_DELAY_SEC);
+  const idleWaveTime = isIdlePoko ? (idleSec - IDLE_POKO_DELAY_SEC) : 0;
+
+  interactiveObjects.forEach(item => {
+    const isDesk = (activeMode === 'desk');
+    const isHovered = (hoveredItem === item && isDesk);
+
+    // 1) Cursor Proximity Reaction (smoothly reacts as cursor approaches object in 2D screen space)
+    let proxEase = 0;
+    let cursorRelX = 0;
+    if (isDesk && pointerInWindow && !isHovered) {
+      projTempVec.copy(item.camLook).project(camera);
+      cursorRelX = pointerNDC.x - projTempVec.x;
+      const cursorRelY = pointerNDC.y - projTempVec.y;
+      const screenDist = Math.hypot(cursorRelX, cursorRelY);
+      const proxRadius = item.id === 'profile' ? 0.56 : 0.46;
+      const p = THREE.MathUtils.clamp(1 - screenDist / proxRadius, 0, 1);
+      proxEase = p * p * (3 - 2 * p);
+    }
+
+    // 2) Idle Sequential "Poko-Poko" Bounce after a few seconds of inactivity
+    let pokoHop = 0;
+    let pokoSquash = 0;
+    if (isIdlePoko) {
+      const orderIdx = Math.max(0, POKO_ORDER.indexOf(item.id));
+      const cycleDur = 4.2;
+      const stagger = 0.34;
+      const hopDur = 0.56;
+      const cyclePos = idleWaveTime % cycleDur;
+      const localT = cyclePos - orderIdx * stagger;
+      if (localT >= 0 && localT <= hopDur) {
+        const u = localT / hopDur;
+        pokoHop = Math.pow(Math.sin(u * Math.PI), 0.82);
+        pokoSquash = Math.sin(u * Math.PI * 2);
+      }
+    }
+
+    // Combine Hover + Proximity + Idle Poko-Poko cleanly without clipping
+    let goalX = item.basePos.x;
+    let goalY = item.basePos.y;
+    let goalRotX = item.baseRot.x;
+    let goalRotY = item.baseRot.y;
+    let goalRotZ = item.baseRot.z;
+    let goalScaleX = 1;
+    let goalScaleY = 1;
+    let goalScaleZ = 1;
+
+    if (item.id === 'profile') {
+      // Laptop display lid: subtle welcoming lean + lively poko nod
+      goalRotX = item.baseRot.x
+        + (isHovered ? item.hoverTiltX : 0)
+        + proxEase * 0.02
+        + pokoHop * 0.065;
+      goalScaleY = 1 + (isHovered ? 0.015 : 0) + proxEase * 0.01 + pokoSquash * 0.035;
+      goalScaleX = 1 - pokoSquash * 0.015;
+    } else if (item.id === 'vr') {
+      // VR headset: lifts & curiously turns slightly toward approaching cursor + bouncy poko hop
+      goalY = item.basePos.y
+        + (isHovered ? item.hoverLift : 0)
+        + proxEase * 0.12
+        + pokoHop * 0.24;
+      goalRotX = item.baseRot.x
+        + (isHovered ? item.hoverTiltX : 0)
+        - proxEase * 0.04
+        - pokoHop * 0.1;
+      goalRotY = item.baseRot.y
+        + THREE.MathUtils.clamp(cursorRelX * 0.28, -0.18, 0.18) * proxEase
+        + pokoHop * 0.12;
+      goalScaleY = 1 + proxEase * 0.02 + pokoSquash * 0.075;
+      goalScaleX = 1 + proxEase * 0.02 - pokoSquash * 0.03;
+      goalScaleZ = 1 + proxEase * 0.02 - pokoSquash * 0.03;
+    } else {
+      // 3 Scrapbook Books (MEDIA ART / MR / MOVIE): back-edge lift + outward clearance + playful poko bounce
+      const outX = item.hoverOffsetX || 0;
+      const proxLift = (item.id === 'mr' ? 0.13 : 0.18) * proxEase;
+      const pokoLift = (item.id === 'mr' ? 0.24 : 0.30) * pokoHop;
+      const proxWiggle = Math.sin(elapsed * 6.8 + item.basePos.x) * 0.016 * proxEase;
+
+      goalX = item.basePos.x
+        + (isHovered ? outX : 0)
+        + outX * 0.5 * proxEase
+        + outX * 0.65 * pokoHop;
+      goalY = item.basePos.y
+        + (isHovered ? item.hoverLift : 0)
+        + proxLift
+        + pokoLift;
+      goalRotX = item.baseRot.x
+        + (isHovered ? item.hoverTiltX : 0)
+        + proxEase * 0.065
+        + pokoHop * 0.095;
+      goalRotY = item.baseRot.y + proxWiggle;
+      goalRotZ = (isHovered && item.resetRotZOnHover)
+        ? 0
+        : item.baseRot.z * (1 - Math.max(proxEase, pokoHop));
+      goalScaleY = 1 + proxEase * 0.02 + pokoSquash * 0.08;
+      goalScaleX = 1 + proxEase * 0.02 - pokoSquash * 0.03;
+      goalScaleZ = 1 + proxEase * 0.02 - pokoSquash * 0.03;
+    }
+
+    const animSmooth = isIdlePoko ? (1 - Math.exp(-13.5 * dt)) : smooth;
+    item.group.position.x += (goalX - item.group.position.x) * animSmooth;
+    item.group.position.y += (goalY - item.group.position.y) * animSmooth;
+    item.group.rotation.x += (goalRotX - item.group.rotation.x) * animSmooth;
+    item.group.rotation.y += (goalRotY - item.group.rotation.y) * animSmooth;
+    item.group.rotation.z += (goalRotZ - item.group.rotation.z) * animSmooth;
+    item.group.scale.x += (goalScaleX - item.group.scale.x) * animSmooth;
+    item.group.scale.y += (goalScaleY - item.group.scale.y) * animSmooth;
+    item.group.scale.z += (goalScaleZ - item.group.scale.z) * animSmooth;
+
+    if (item.screenMat) {
+      const baseEmissive = THREE.MathUtils.lerp(0.98 + screenPulse * 0.4, 0.22, clampedLit);
+      const hoverBoost = THREE.MathUtils.lerp(0.18, 0.2, clampedLit);
+      const proxBoost = proxEase * 0.16;
+      const pokoBoost = pokoHop * 0.26;
+      const goalEmissive = baseEmissive + (isHovered ? hoverBoost : 0) + proxBoost + pokoBoost;
+      item.screenMat.emissiveIntensity += (goalEmissive - item.screenMat.emissiveIntensity) * smooth;
+    }
+    if (item.glowMat) {
+      const goalOp = Math.min(0.65, (isHovered ? 0.55 : 0) + proxEase * 0.26 + pokoHop * 0.32);
+      item.glowMat.opacity += (goalOp - item.glowMat.opacity) * smooth;
+    }
+  });
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ============================================================================
+   3. OVERLAY CONTROLLER & CSS 3D SCRAPBOOK PAGE-FLIP VIEWER
+============================================================================ */
+const notebookOverlay = document.getElementById('notebookOverlay');
+const vrOverlay = document.getElementById('vrOverlay');
+const profileOverlay = document.getElementById('profileOverlay');
+
+const nbHeaderTitle = document.getElementById('nbHeaderTitle');
+const nbPageDots = document.getElementById('nbPageDots');
+const bookSpreadEl = document.getElementById('bookSpread');
+const leftPageEl = document.getElementById('leftPage');
+const rightPageEl = document.getElementById('rightPage');
+const mobilePanViewport = document.getElementById('mobilePanViewport');
+const mobilePanRig = document.getElementById('mobilePanRig');
+const mobilePanTrack = document.getElementById('mobilePanTrack');
+const mobileLeftLeaf = document.getElementById('mobileLeftLeaf');
+const mobileRightLeaf = document.getElementById('mobileRightLeaf');
+const mobileFlipSheet = document.getElementById('mobileFlipSheet');
+const mobileFlipFront = document.getElementById('mobileFlipFront');
+const mobileFlipBack = document.getElementById('mobileFlipBack');
+const mobilePrevBtn = document.getElementById('mobilePrevBtn');
+const mobileNextBtn = document.getElementById('mobileNextBtn');
+const mobilePanStatus = document.getElementById('mobilePanStatus');
+const flipSheet = document.getElementById('flipSheet');
+const flipFront = document.getElementById('flipFront');
+const flipBack = document.getElementById('flipBack');
+const prevPageBtn = document.getElementById('prevPageBtn');
+const nextPageBtn = document.getElementById('nextPageBtn');
+const edgePrev = document.getElementById('edgePrev');
+const edgeNext = document.getElementById('edgeNext');
+const flipGuideText = document.getElementById('flipGuideText');
+const dogEarBtn = document.getElementById('dogEarBtn');
+
+let currentNotebookKey = null;
+let currentPageIdx = 0;
+let mobileSide = 0;
+let isFlipping = false;
+let openDelayTimer = null;
+const mobilePanBaseCamPos = new THREE.Vector3();
+const mobilePanBaseLookAt = new THREE.Vector3();
+
+function extractYoutubeId(urlOrId) {
+  if (!urlOrId) return '';
+  const s = urlOrId.trim();
+  const m1 = s.match(/youtube\.com\/embed\/([^?&/#]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]v=([^?&/#]+)/);
+  if (m2) return m2[1];
+  const m3 = s.match(/youtu\.be\/([^?&/#]+)/);
+  if (m3) return m3[1];
+  const m4 = s.match(/youtube\.com\/shorts\/([^?&/#]+)/);
+  if (m4) return m4[1];
+  return s;
+}
+
+function buildPageMarkup(notebook, page) {
+  const tagsHTML = page.tags.map(t => `<span class="scrap-tag">${t}</span>`).join('');
+
+  let leftHTML = '';
+  if (notebook.type === 'movie') {
+    const ytId = extractYoutubeId(page.youtubeUrl);
+    const isDummy = /^DUMMY_/i.test(ytId);
+    const thumbImg = isDummy
+      ? ''
+      : `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${page.title}" loading="lazy" onerror="this.style.display='none'">`;
+
+    leftHTML = `
+      <span class="sticky-cat">${page.categoryName}</span>
+      <h2 class="work-hand-title">${page.title}</h2>
+      <p class="work-catch-note">${page.catch}</p>
+      <div class="scrap-tags">${tagsHTML}</div>
+      <div class="movie-polaroid">
+        <span class="masking-tape"></span>
+        <div class="movie-embed-16x9" data-yt-id="${ytId}" data-yt-title="${page.title}">
+          <button type="button" class="yt-facade-btn" aria-label="${page.title} をYouTubeで再生">
+            ${thumbImg}
+            <span class="yt-play-circle">
+              <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+            </span>
+            <span class="yt-facade-note">${isDummy ? 'クリックでYouTube iframe起動（ID差し替え用）' : 'クリックしてYouTubeを再生'}</span>
+          </button>
+        </div>
+        <div class="polaroid-caption">YouTube 16:9 Player — ${page.title}</div>
+      </div>
+    `;
+  } else {
+    leftHTML = `
+      <span class="sticky-cat">${page.categoryName}</span>
+      <h2 class="work-hand-title">${page.title}</h2>
+      <p class="work-catch-note">${page.catch}</p>
+      <div class="scrap-tags">${tagsHTML}</div>
+      <div class="polaroid-stack has-two">
+        <div class="polaroid-card main-photo">
+          <span class="masking-tape"></span>
+          <div class="polaroid-img-wrap">
+            <img src="${page.mainImg}" alt="${page.title} メイン" loading="lazy"
+                 onerror="this.outerHTML='<div class=\\'polaroid-fallback\\'><strong>${page.title}</strong><span>${page.mainImg}</span></div>'">
+          </div>
+          <div class="polaroid-caption">MAIN VIEW — ${page.mainImg}</div>
+        </div>
+        <div class="polaroid-card sub-photo">
+          <span class="masking-tape"></span>
+          <div class="polaroid-img-wrap">
+            <img src="${page.subImg}" alt="${page.title} サブ" loading="lazy"
+                 onerror="const card=this.closest('.sub-photo'); const stack=card.parentElement; card.remove(); if(stack) stack.classList.remove('has-two');">
+          </div>
+          <div class="polaroid-caption">DETAIL — ${page.subImg}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const rightHTML = `
+    <span class="paper-section-label">3-Step Flow / 体験・制作の流れ</span>
+    <div class="step-flow-list">
+      <div class="step-note">
+        <span class="step-num">STEP 01</span>
+        <div class="step-txt">${page.step1}</div>
+      </div>
+      <div class="step-note">
+        <span class="step-num">STEP 02</span>
+        <div class="step-txt">${page.step2}</div>
+      </div>
+      <div class="step-note">
+        <span class="step-num">STEP 03</span>
+        <div class="step-txt">${page.step3}</div>
+      </div>
+    </div>
+
+    <span class="paper-section-label">Mechanism Diagram / 仕組みアニメーション図解</span>
+    <div class="svg-blueprint-box">
+      ${page.svg}
+    </div>
+
+    <span class="paper-section-label">Creator's Note / 作品解説</span>
+    <div class="paper-desc-box">${page.desc}</div>
+  `;
+
+  return { leftHTML, rightHTML };
+}
+
+function bindYoutubeFacades(containerEl) {
+  containerEl.querySelectorAll('.movie-embed-16x9').forEach(box => {
+    const btn = box.querySelector('.yt-facade-btn');
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ytId = box.dataset.ytId;
+      const ytTitle = box.dataset.ytTitle || 'YouTube Video';
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0`;
+      iframe.title = ytTitle;
+      iframe.loading = 'lazy';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      box.innerHTML = '';
+      box.appendChild(iframe);
+    });
+  });
+}
+
+function isMobileStackedLayout() {
+  return window.innerWidth <= 860 || (window.innerHeight > window.innerWidth && window.innerWidth <= 1024);
+}
+
+function syncMobile3DCameraPan(sideProgress, swingPullZ = 0) {
+  if (!currentNotebookKey || !isMobileStackedLayout()) return;
+  const panOffsetX = (sideProgress - 0.5) * 0.72;
+  targetCamPos.set(
+    mobilePanBaseCamPos.x + panOffsetX * 0.7,
+    mobilePanBaseCamPos.y + swingPullZ * 0.35,
+    mobilePanBaseCamPos.z + swingPullZ * 0.65
+  );
+  targetLookAt.set(
+    mobilePanBaseLookAt.x + panOffsetX * 1.1,
+    mobilePanBaseLookAt.y,
+    mobilePanBaseLookAt.z
+  );
+}
+
+function createMobileSpineMarkup() {
+  return `<div class="mobile-spine-edge" aria-hidden="true">${'<span class="mobile-spine-ring"></span>'.repeat(8)}</div>`;
+}
+
+function buildMobileLeafInner(nb, workIdx, side) {
+  const page = nb.pages[workIdx];
+  const totalWorks = nb.pages.length;
+  const { leftHTML, rightHTML } = buildPageMarkup(nb, page);
+  const pageNumL = String(workIdx * 2 + 1).padStart(2, '0');
+  const pageNumR = String(workIdx * 2 + 2).padStart(2, '0');
+
+  if (side === 0) {
+    return `
+      <div class="mobile-leaf-content">${leftHTML}</div>
+      <div class="mobile-leaf-footer">
+        <span>P.${pageNumL} — ${nb.title}</span>
+        <span class="mobile-leaf-hint">右ページ（図解・解説）へ &rarr;</span>
+      </div>
+      ${createMobileSpineMarkup()}
+    `;
+  } else {
+    const hasNext = workIdx < totalWorks - 1;
+    return `
+      ${createMobileSpineMarkup()}
+      <div class="mobile-leaf-content">${rightHTML}</div>
+      <div class="mobile-leaf-footer">
+        <span>&larr; 左ページへ</span>
+        <span class="mobile-leaf-hint">${hasNext ? 'めくって次の作品へ &rarr;' : 'P.' + pageNumR + ' (最終ページ)'}</span>
+      </div>
+      ${hasNext ? '<button class="mobile-page-dogear" type="button" aria-label="ページをめくって次の作品へ"></button>' : ''}
+    `;
+  }
+}
+
+function bindMobileDogEar(containerEl) {
+  const dog = containerEl.querySelector('.mobile-page-dogear');
+  if (dog) {
+    dog.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepMobileBook(1);
+    });
+  }
+}
+
+function renderMobileSpread(workIdx, side = 0) {
+  if (!currentNotebookKey) return;
+  const nb = NOTEBOOKS[currentNotebookKey];
+  const page = nb.pages[workIdx];
+  currentPageIdx = workIdx;
+  mobileSide = side;
+
+  mobileLeftLeaf.style.setProperty('--theme-color', page.themeColor);
+  mobileRightLeaf.style.setProperty('--theme-color', page.themeColor);
+  mobileLeftLeaf.innerHTML = buildMobileLeafInner(nb, workIdx, 0);
+  mobileRightLeaf.innerHTML = buildMobileLeafInner(nb, workIdx, 1);
+
+  bindYoutubeFacades(mobileLeftLeaf);
+  bindMobileDogEar(mobileRightLeaf);
+
+  mobileFlipSheet.classList.remove('turning-next', 'turning-prev');
+  mobileFlipFront.innerHTML = '';
+  mobileFlipBack.innerHTML = '';
+
+  mobilePanTrack.classList.remove('turn-panning');
+  mobilePanTrack.classList.add('dragging');
+  mobilePanTrack.style.transform = `translate3d(${-mobileSide * 100}%, 0, 0)`;
+  void mobilePanTrack.offsetWidth;
+  mobilePanTrack.classList.remove('dragging');
+
+  mobilePanRig.classList.remove('pan-swing-right', 'pan-swing-left', 'pan-turn-pull', 'dragging');
+  mobilePanRig.style.transform = '';
+
+  syncMobile3DCameraPan(mobileSide, 0);
+  updateNotebookChrome();
+}
+
+function panMobileSide(targetSide) {
+  if (!currentNotebookKey || isFlipping) return;
+  if (targetSide === mobileSide) {
+    mobilePanTrack.classList.remove('dragging', 'turn-panning');
+    mobilePanTrack.style.transform = `translate3d(${-mobileSide * 100}%, 0, 0)`;
+    mobilePanRig.classList.remove('dragging');
+    mobilePanRig.style.transform = '';
+    syncMobile3DCameraPan(mobileSide, 0);
+    return;
+  }
+
+  const prevSide = mobileSide;
+  mobileSide = targetSide;
+
+  mobilePanTrack.classList.remove('dragging', 'turn-panning');
+  mobilePanTrack.style.transform = `translate3d(${-mobileSide * 100}%, 0, 0)`;
+
+  mobilePanRig.classList.remove('pan-swing-right', 'pan-swing-left', 'pan-turn-pull', 'dragging');
+  mobilePanRig.style.transform = '';
+  void mobilePanRig.offsetWidth;
+  mobilePanRig.classList.add(mobileSide > prevSide ? 'pan-swing-right' : 'pan-swing-left');
+
+  syncMobile3DCameraPan(mobileSide, 0);
+  updateNotebookChrome();
+}
+
+function turnMobileBookTo(targetWorkIdx, landingSide = 0) {
+  if (!currentNotebookKey || isFlipping) return;
+  const nb = NOTEBOOKS[currentNotebookKey];
+  if (targetWorkIdx < 0 || targetWorkIdx >= nb.pages.length || targetWorkIdx === currentPageIdx) return;
+
+  isFlipping = true;
+  const direction = targetWorkIdx > currentPageIdx ? 'next' : 'prev';
+  const curPage = nb.pages[currentPageIdx];
+  const nextPage = nb.pages[targetWorkIdx];
+
+  document.documentElement.style.setProperty('--theme-color', nextPage.themeColor);
+
+  mobileFlipSheet.classList.remove('turning-next', 'turning-prev');
+  mobilePanRig.classList.remove('pan-swing-right', 'pan-swing-left', 'pan-turn-pull', 'dragging');
+  mobilePanRig.style.transform = '';
+  mobilePanTrack.classList.remove('dragging', 'turn-panning');
+
+  if (direction === 'next') {
+    mobilePanTrack.classList.add('dragging');
+    mobilePanTrack.style.transform = 'translate3d(-100%, 0, 0)';
+    void mobilePanTrack.offsetWidth;
+    mobilePanTrack.classList.remove('dragging');
+
+    mobileFlipFront.className = 'mobile-flip-face mobile-flip-front mobile-book-leaf is-right-page';
+    mobileFlipBack.className = 'mobile-flip-face mobile-flip-back mobile-book-leaf is-left-page';
+    mobileFlipFront.style.setProperty('--theme-color', curPage.themeColor);
+    mobileFlipBack.style.setProperty('--theme-color', nextPage.themeColor);
+    mobileFlipFront.innerHTML = buildMobileLeafInner(nb, currentPageIdx, 1);
+    mobileFlipBack.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 0);
+
+    mobileRightLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+    mobileRightLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 1);
+    bindMobileDogEar(mobileRightLeaf);
+
+    void mobileFlipSheet.offsetWidth;
+    mobileFlipSheet.classList.add('turning-next');
+    mobilePanRig.classList.add('pan-turn-pull');
+    mobilePanTrack.classList.add('turn-panning');
+    mobilePanTrack.style.transform = `translate3d(${-landingSide * 100}%, 0, 0)`;
+    syncMobile3DCameraPan(landingSide, 0.85);
+  } else {
+    mobilePanTrack.classList.add('dragging');
+    mobilePanTrack.style.transform = 'translate3d(0%, 0, 0)';
+    void mobilePanTrack.offsetWidth;
+    mobilePanTrack.classList.remove('dragging');
+
+    mobileFlipFront.className = 'mobile-flip-face mobile-flip-front mobile-book-leaf is-left-page';
+    mobileFlipBack.className = 'mobile-flip-face mobile-flip-back mobile-book-leaf is-right-page';
+    mobileFlipFront.style.setProperty('--theme-color', curPage.themeColor);
+    mobileFlipBack.style.setProperty('--theme-color', nextPage.themeColor);
+    mobileFlipFront.innerHTML = buildMobileLeafInner(nb, currentPageIdx, 0);
+    mobileFlipBack.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 1);
+
+    mobileLeftLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+    mobileLeftLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 0);
+    bindYoutubeFacades(mobileLeftLeaf);
+
+    void mobileFlipSheet.offsetWidth;
+    mobileFlipSheet.classList.add('turning-prev');
+    mobilePanRig.classList.add('pan-turn-pull');
+    mobilePanTrack.classList.add('turn-panning');
+    mobilePanTrack.style.transform = `translate3d(${-landingSide * 100}%, 0, 0)`;
+    syncMobile3DCameraPan(landingSide, 0.85);
+  }
+
+  const finishTurn = (e) => {
+    if (e.target !== mobileFlipSheet) return;
+    mobileFlipSheet.removeEventListener('animationend', finishTurn);
+    mobileFlipSheet.classList.remove('turning-next', 'turning-prev');
+    mobileFlipFront.innerHTML = '';
+    mobileFlipBack.innerHTML = '';
+    mobilePanRig.classList.remove('pan-turn-pull');
+    mobilePanTrack.classList.remove('turn-panning');
+
+    currentPageIdx = targetWorkIdx;
+    mobileSide = landingSide;
+
+    if (direction === 'next') {
+      mobileLeftLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+      mobileLeftLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 0);
+      bindYoutubeFacades(mobileLeftLeaf);
+    } else {
+      mobileRightLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+      mobileRightLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 1);
+      bindMobileDogEar(mobileRightLeaf);
+    }
+
+    syncMobile3DCameraPan(mobileSide, 0);
+    updateNotebookChrome();
+    isFlipping = false;
+  };
+
+  mobileFlipSheet.addEventListener('animationend', finishTurn);
+}
+
+function stepMobileBook(delta) {
+  if (!currentNotebookKey || isFlipping) return;
+  const nb = NOTEBOOKS[currentNotebookKey];
+  if (delta > 0) {
+    if (mobileSide === 0) {
+      panMobileSide(1);
+    } else if (currentPageIdx < nb.pages.length - 1) {
+      turnMobileBookTo(currentPageIdx + 1, 0);
+    }
+  } else if (delta < 0) {
+    if (mobileSide === 1) {
+      panMobileSide(0);
+    } else if (currentPageIdx > 0) {
+      turnMobileBookTo(currentPageIdx - 1, 1);
+    }
+  }
+}
+
+function updateNotebookChrome() {
+  const nb = NOTEBOOKS[currentNotebookKey];
+  const page = nb.pages[currentPageIdx];
+  const totalWorks = nb.pages.length;
+  const isRightSide = (mobileSide === 1);
+
+  document.documentElement.style.setProperty('--theme-color', page.themeColor);
+  nbHeaderTitle.textContent = isMobileStackedLayout()
+    ? `${nb.title} — ${currentPageIdx + 1}/${totalWorks} (${isRightSide ? '右' : '左'})`
+    : `${nb.title} — ${currentPageIdx + 1} / ${totalWorks}`;
+
+  prevPageBtn.disabled = currentPageIdx === 0;
+  nextPageBtn.disabled = currentPageIdx === totalWorks - 1;
+  edgePrev.classList.toggle('disabled', currentPageIdx === 0);
+  edgeNext.classList.toggle('disabled', currentPageIdx === totalWorks - 1);
+
+  mobilePrevBtn.disabled = (currentPageIdx === 0 && mobileSide === 0);
+  mobileNextBtn.disabled = (currentPageIdx === totalWorks - 1 && mobileSide === 1);
+  mobilePrevBtn.innerHTML = isRightSide ? '&larr; 左ページ' : '&larr; 前をめくる';
+  mobileNextBtn.innerHTML = isRightSide ? '次をめくる &rarr;' : '右ページ &rarr;';
+  mobilePanStatus.textContent = `${isRightSide ? '右ページ（図解・解説）' : '左ページ（写真・概要）'}  ${currentPageIdx + 1}/${totalWorks}`;
+
+  if (currentPageIdx < totalWorks - 1) {
+    flipGuideText.innerHTML = `Wheel or Click to Flip &rarr; (${currentPageIdx + 1} / ${totalWorks})`;
+  } else {
+    flipGuideText.innerHTML = `Last Page (${totalWorks} / ${totalWorks}) &larr; Scroll Up to Back`;
+  }
+
+  nbPageDots.innerHTML = '';
+  nb.pages.forEach((_, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'page-dot' + (idx === currentPageIdx ? ' active' : '');
+    dot.setAttribute('aria-label', `作品 ${idx + 1}`);
+    dot.addEventListener('click', () => {
+      if (isMobileStackedLayout()) {
+        if (idx !== currentPageIdx) {
+          turnMobileBookTo(idx, 0);
+        } else if (mobileSide !== 0) {
+          panMobileSide(0);
+        }
+      } else if (idx !== currentPageIdx) {
+        flipToPage(idx);
+      }
+    });
+    nbPageDots.appendChild(dot);
+  });
+}
+
+function renderStaticSpread(pageIdx) {
+  const nb = NOTEBOOKS[currentNotebookKey];
+  const page = nb.pages[pageIdx];
+  const { leftHTML, rightHTML } = buildPageMarkup(nb, page);
+  leftPageEl.innerHTML = leftHTML;
+  rightPageEl.innerHTML = rightHTML;
+  bookSpreadEl.scrollTop = 0;
+  leftPageEl.scrollTop = 0;
+  rightPageEl.scrollTop = 0;
+  bindYoutubeFacades(leftPageEl);
+  updateNotebookChrome();
+}
+
+function flipToPage(targetIdx) {
+  if (!currentNotebookKey || isFlipping) return;
+  const nb = NOTEBOOKS[currentNotebookKey];
+
+  if (isMobileStackedLayout()) {
+    turnMobileBookTo(targetIdx, 0);
+    return;
+  }
+
+  if (targetIdx < 0 || targetIdx >= nb.pages.length || targetIdx === currentPageIdx) return;
+
+  const direction = targetIdx > currentPageIdx ? 'next' : 'prev';
+  isFlipping = true;
+  const curMarkup = buildPageMarkup(nb, nb.pages[currentPageIdx]);
+  const nextMarkup = buildPageMarkup(nb, nb.pages[targetIdx]);
+
+  document.documentElement.style.setProperty('--theme-color', nb.pages[targetIdx].themeColor);
+
+  flipSheet.classList.remove('flipping-next', 'flipping-prev');
+  void flipSheet.offsetWidth;
+
+  if (direction === 'next') {
+    flipFront.className = 'flip-face flip-front book-page book-page-right';
+    flipBack.className = 'flip-face flip-back book-page book-page-left';
+    flipFront.innerHTML = curMarkup.rightHTML;
+    flipBack.innerHTML = nextMarkup.leftHTML;
+
+    rightPageEl.innerHTML = nextMarkup.rightHTML;
+    rightPageEl.scrollTop = 0;
+    flipSheet.classList.add('flipping-next');
+  } else {
+    flipFront.className = 'flip-face flip-front book-page book-page-left';
+    flipBack.className = 'flip-face flip-back book-page book-page-right';
+    flipFront.innerHTML = curMarkup.leftHTML;
+    flipBack.innerHTML = nextMarkup.rightHTML;
+
+    leftPageEl.innerHTML = nextMarkup.leftHTML;
+    leftPageEl.scrollTop = 0;
+    bindYoutubeFacades(leftPageEl);
+    flipSheet.classList.add('flipping-prev');
+  }
+
+  const finishFlip = () => {
+    flipSheet.removeEventListener('animationend', finishFlip);
+    currentPageIdx = targetIdx;
+    flipSheet.classList.remove('flipping-next', 'flipping-prev');
+    flipFront.innerHTML = '';
+    flipBack.innerHTML = '';
+
+    if (direction === 'next') {
+      leftPageEl.innerHTML = nextMarkup.leftHTML;
+      leftPageEl.scrollTop = 0;
+      bindYoutubeFacades(leftPageEl);
+    } else {
+      rightPageEl.innerHTML = nextMarkup.rightHTML;
+      rightPageEl.scrollTop = 0;
+    }
+
+    updateNotebookChrome();
+    isFlipping = false;
+  };
+
+  flipSheet.addEventListener('animationend', finishFlip);
+}
+
+function openTargetById(id) {
+  const item = interactiveObjects.find(o => o.id === id);
+  if (!item) return;
+
+  if (openDelayTimer) clearTimeout(openDelayTimer);
+  activeMode = id;
+  hoveredItem = null;
+  renderer.domElement.style.cursor = 'default';
+  document.body.classList.add('overlay-open');
+
+  mobilePanBaseCamPos.copy(item.camPos);
+  mobilePanBaseLookAt.copy(item.camLook);
+  targetCamPos.copy(item.camPos);
+  targetLookAt.copy(item.camLook);
+
+  notebookOverlay.classList.remove('active');
+  vrOverlay.classList.remove('active');
+  profileOverlay.classList.remove('active');
+
+  openDelayTimer = setTimeout(() => {
+    if (id === 'media' || id === 'mr' || id === 'movie') {
+      currentNotebookKey = id;
+      currentPageIdx = 0;
+      mobileSide = 0;
+      isFlipping = false;
+      if (isMobileStackedLayout()) {
+        renderMobileSpread(0, 0);
+      } else {
+        mobileLeftLeaf.innerHTML = '';
+        mobileRightLeaf.innerHTML = '';
+        renderStaticSpread(0);
+      }
+      notebookOverlay.classList.add('active');
+    } else if (id === 'vr') {
+      vrOverlay.classList.add('active');
+    } else if (id === 'profile') {
+      if (!hasViewedProfile) {
+        pendingLightSwitchOn = true;
+      }
+      profileOverlay.classList.add('active');
+    }
+  }, 240);
+}
+
+function closeAllOverlays() {
+  if (openDelayTimer) clearTimeout(openDelayTimer);
+  const shouldIgniteRoomLight = (pendingLightSwitchOn && !hasViewedProfile);
+  activeMode = 'desk';
+  currentNotebookKey = null;
+  mobileSide = 0;
+  isFlipping = false;
+  document.body.classList.remove('overlay-open');
+
+  leftPageEl.innerHTML = '';
+  rightPageEl.innerHTML = '';
+  mobileLeftLeaf.innerHTML = '';
+  mobileRightLeaf.innerHTML = '';
+  mobileFlipFront.innerHTML = '';
+  mobileFlipBack.innerHTML = '';
+
+  notebookOverlay.classList.remove('active');
+  vrOverlay.classList.remove('active');
+  profileOverlay.classList.remove('active');
+
+  targetCamPos.copy(DEFAULT_CAM_POS);
+  targetLookAt.copy(DEFAULT_LOOK_AT);
+  markUserActivity();
+
+  if (shouldIgniteRoomLight) {
+    triggerRoomLightSwitchOn();
+  }
+}
+
+prevPageBtn.addEventListener('click', () => flipToPage(currentPageIdx - 1));
+nextPageBtn.addEventListener('click', () => flipToPage(currentPageIdx + 1));
+mobilePrevBtn.addEventListener('click', () => stepMobileBook(-1));
+mobileNextBtn.addEventListener('click', () => stepMobileBook(1));
+edgePrev.addEventListener('click', () => flipToPage(currentPageIdx - 1));
+edgeNext.addEventListener('click', () => flipToPage(currentPageIdx + 1));
+
+dogEarBtn.addEventListener('click', () => {
+  const nb = NOTEBOOKS[currentNotebookKey];
+  if (!nb) return;
+  if (currentPageIdx < nb.pages.length - 1) {
+    flipToPage(currentPageIdx + 1);
+  } else {
+    flipToPage(0);
+  }
+});
+
+flipGuideText.addEventListener('click', () => {
+  const nb = NOTEBOOKS[currentNotebookKey];
+  if (!nb) return;
+  if (currentPageIdx < nb.pages.length - 1) {
+    flipToPage(currentPageIdx + 1);
+  } else {
+    flipToPage(currentPageIdx - 1);
+  }
+});
+
+document.getElementById('closeNotebookBtn').addEventListener('click', closeAllOverlays);
+
+document.querySelectorAll('[data-close-overlay]').forEach(btn => {
+  btn.addEventListener('click', closeAllOverlays);
+});
+
+[notebookOverlay, vrOverlay, profileOverlay].forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeAllOverlays();
+  });
+});
+
+let wheelCooldown = 0;
+notebookOverlay.addEventListener('wheel', (e) => {
+  if (!currentNotebookKey || !notebookOverlay.classList.contains('active')) return;
+  if (isMobileStackedLayout()) return;
+
+  const now = performance.now();
+  if (isFlipping || now < wheelCooldown) {
+    e.preventDefault();
+    return;
+  }
+
+  if (Math.abs(e.deltaY) >= 14) {
+    e.preventDefault();
+    wheelCooldown = now + 480;
+    if (e.deltaY > 0) {
+      flipToPage(currentPageIdx + 1);
+    } else {
+      flipToPage(currentPageIdx - 1);
+    }
+  }
+}, { passive: false });
+
+// Touch Live Gesture on Mobile Open Book
+let panStartX = 0;
+let panStartY = 0;
+let panStartTime = 0;
+let panRawDx = 0;
+let panAxis = null;
+
+mobilePanViewport.addEventListener('touchstart', (e) => {
+  if (!currentNotebookKey || !notebookOverlay.classList.contains('active') || isFlipping) return;
+  if (e.touches.length !== 1) {
+    panAxis = null;
+    return;
+  }
+  panStartX = e.touches[0].clientX;
+  panStartY = e.touches[0].clientY;
+  panStartTime = performance.now();
+  panRawDx = 0;
+  panAxis = null;
+}, { passive: true });
+
+mobilePanViewport.addEventListener('touchmove', (e) => {
+  if (!currentNotebookKey || !notebookOverlay.classList.contains('active') || isFlipping) return;
+  if (e.touches.length !== 1) return;
+
+  const dx = e.touches[0].clientX - panStartX;
+  const dy = e.touches[0].clientY - panStartY;
+
+  if (panAxis === null) {
+    const insideScrollableDesc = e.target.closest && e.target.closest('.paper-desc-box');
+    if (insideScrollableDesc && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      panAxis = 'y';
+      return;
+    }
+    if (Math.abs(dx) > 6) {
+      panAxis = 'x';
+      mobilePanTrack.classList.add('dragging');
+      mobilePanRig.classList.remove('pan-swing-right', 'pan-swing-left', 'pan-turn-pull');
+      mobilePanRig.classList.add('dragging');
+    } else {
+      return;
+    }
+  }
+
+  if (panAxis !== 'x') return;
+  e.preventDefault();
+
+  const nb = NOTEBOOKS[currentNotebookKey];
+  const vw = Math.max(mobilePanViewport.clientWidth, 1);
+  panRawDx = dx;
+
+  const panningInsideSpread = (mobileSide === 0 && dx < 0) || (mobileSide === 1 && dx > 0);
+  const canFlipNext = (mobileSide === 1 && dx < 0 && currentPageIdx < nb.pages.length - 1);
+  const canFlipPrev = (mobileSide === 0 && dx > 0 && currentPageIdx > 0);
+
+  if (panningInsideSpread) {
+    const clampedDx = Math.max(-vw, Math.min(vw, dx));
+    const basePx = -mobileSide * vw;
+    mobilePanTrack.style.transform = `translate3d(${basePx + clampedDx}px, 0, 0)`;
+
+    const norm = clampedDx / vw;
+    mobilePanRig.style.transform = `translateZ(${-Math.abs(norm) * 28}px) rotateY(${norm * 8.5}deg)`;
+    syncMobile3DCameraPan(mobileSide - norm, Math.abs(norm) * 0.5);
+  } else if (canFlipNext || canFlipPrev) {
+    const norm = Math.max(-1, Math.min(1, dx / vw));
+    const basePx = -mobileSide * vw;
+    mobilePanTrack.style.transform = `translate3d(${basePx + norm * 24}px, 0, 0)`;
+    mobilePanRig.style.transform = `translateZ(${-Math.abs(norm) * 44}px) rotateY(${norm * 14}deg)`;
+    syncMobile3DCameraPan(mobileSide, Math.abs(norm) * 0.7);
+  } else {
+    const basePx = -mobileSide * vw;
+    mobilePanTrack.style.transform = `translate3d(${basePx + dx * 0.14}px, 0, 0)`;
+    mobilePanRig.style.transform = `rotateY(${Math.max(-5, Math.min(5, (dx / vw) * 6))}deg)`;
+  }
+}, { passive: false });
+
+function finishMobilePanGesture() {
+  if (panAxis !== 'x' || !currentNotebookKey) {
+    panAxis = null;
+    return;
+  }
+  const nb = NOTEBOOKS[currentNotebookKey];
+  const vw = Math.max(mobilePanViewport.clientWidth, 1);
+  const elapsedMs = Math.max(performance.now() - panStartTime, 1);
+  const velocity = Math.abs(panRawDx) / elapsedMs;
+  const triggered = Math.abs(panRawDx) > vw * 0.14 || (velocity > 0.3 && Math.abs(panRawDx) > 22);
+  const dx = panRawDx;
+
+  panAxis = null;
+  panRawDx = 0;
+  mobilePanRig.classList.remove('dragging');
+  mobilePanRig.style.transform = '';
+
+  if (triggered) {
+    if (dx < 0) {
+      if (mobileSide === 0) {
+        panMobileSide(1);
+        return;
+      } else if (currentPageIdx < nb.pages.length - 1) {
+        turnMobileBookTo(currentPageIdx + 1, 0);
+        return;
+      }
+    } else if (dx > 0) {
+      if (mobileSide === 1) {
+        panMobileSide(0);
+        return;
+      } else if (currentPageIdx > 0) {
+        turnMobileBookTo(currentPageIdx - 1, 1);
+        return;
+      }
+    }
+  }
+
+  panMobileSide(mobileSide);
+}
+
+mobilePanViewport.addEventListener('touchend', finishMobilePanGesture, { passive: true });
+mobilePanViewport.addEventListener('touchcancel', finishMobilePanGesture, { passive: true });
+
+document.addEventListener('keydown', (e) => {
+  if (activeMode === 'desk') return;
+  if (e.key === 'Escape') {
+    closeAllOverlays();
+    return;
+  }
+  if (currentNotebookKey && notebookOverlay.classList.contains('active')) {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (isMobileStackedLayout()) {
+        stepMobileBook(1);
+      } else {
+        flipToPage(currentPageIdx + 1);
+      }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (isMobileStackedLayout()) {
+        stepMobileBook(-1);
+      } else {
+        flipToPage(currentPageIdx - 1);
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
