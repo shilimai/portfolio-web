@@ -116,8 +116,8 @@
   ========================================================================= */
   .notebook-shell {
     position: relative;
-    width: min(1140px, 95vw);
-    height: min(690px, 88vh);
+    width: min(1440px, 94vw);
+    height: min(860px, 92vh);
     display: flex;
     flex-direction: column;
     transform: scale(0.92) translateY(18px);
@@ -467,10 +467,10 @@
     display: inline-block;
     background: var(--theme-color);
     color: #fff;
-    font-size: 0.74rem;
+    font-size: 0.84rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    padding: 4px 12px;
+    padding: 5px 13px;
     border-radius: 0;
     transform: rotate(-1.5deg);
     box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.16);
@@ -478,36 +478,36 @@
   }
 
   .work-hand-title {
-    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-size: clamp(1.52rem, 2.4vw, 2.05rem);
     font-weight: 900;
     color: var(--paper-ink);
-    line-height: 1.25;
+    line-height: 1.28;
     margin-bottom: 8px;
     border-bottom: 3px dashed var(--theme-color);
     padding-bottom: 8px;
   }
 
   .work-catch-note {
-    font-size: 0.86rem;
+    font-size: 0.96rem;
     color: var(--paper-sub);
-    margin-bottom: 16px;
-    line-height: 1.55;
+    margin-bottom: 14px;
+    line-height: 1.6;
   }
 
   .scrap-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
     margin-bottom: 16px;
   }
 
   .scrap-tag {
-    font-size: 0.72rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--theme-color);
     background: rgba(255, 255, 255, 0.85);
     border: 1.5px solid var(--theme-color);
-    padding: 2px 9px;
+    padding: 3px 10px;
     border-radius: 0;
   }
 
@@ -600,11 +600,11 @@
     left: 10px;
     right: 10px;
     bottom: 6px;
-    font-size: 0.68rem;
-    color: #6b6258;
+    font-size: 0.78rem;
+    color: #5b534a;
     font-weight: 700;
     text-align: center;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -624,9 +624,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.72rem;
+    font-size: 0.84rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--theme-color);
     text-transform: uppercase;
     margin-bottom: 8px;
@@ -652,23 +652,23 @@
     border: 1px solid rgba(90, 75, 58, 0.22);
     border-top: 3px solid var(--theme-color);
     border-radius: 0;
-    padding: 9px 10px;
+    padding: 10px 11px;
     box-shadow: 0 3px 8px rgba(45, 34, 22, 0.08);
   }
 
   .step-num {
     display: block;
-    font-size: 0.65rem;
+    font-size: 0.74rem;
     font-weight: 800;
     color: var(--theme-color);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
   .step-txt {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: var(--paper-ink);
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   .svg-blueprint-box {
@@ -688,13 +688,13 @@
   }
 
   .paper-desc-box {
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.78);
     border-left: 4px solid var(--theme-color);
     border-radius: 0;
-    padding: 12px 15px;
-    font-size: 0.84rem;
-    line-height: 1.72;
-    color: #2f2a25;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    line-height: 1.76;
+    color: #26221e;
     white-space: pre-line;
     box-shadow: 0 3px 10px rgba(45, 34, 22, 0.06);
   }
@@ -810,13 +810,13 @@
   }
 
   .movie-meta-chip {
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--paper-ink);
     background: rgba(255, 255, 255, 0.9);
     border: 1px solid rgba(90, 75, 58, 0.25);
     border-left: 3px solid var(--theme-color);
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 0;
   }
 
@@ -825,8 +825,8 @@
   ========================================================================= */
   .desk-card-modal {
     position: relative;
-    width: min(560px, 92vw);
-    max-height: 86vh;
+    width: min(680px, 92vw);
+    max-height: 90vh;
     overflow-y: auto;
     border-radius: 0;
     padding: 30px 28px 26px;
@@ -842,43 +842,67 @@
   }
 
   .vr-modal-card {
-    background: linear-gradient(155deg, rgba(16, 22, 38, 0.96), rgba(26, 19, 48, 0.96));
-    border: 1.5px solid rgba(56, 189, 248, 0.5);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.2);
-    color: #f1f5f9;
+    width: min(740px, 93vw);
+    padding: 0;
+    background: #f3f6fb;
+    border: 1px solid rgba(15, 23, 42, 0.24);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .vr-window-body {
+    padding: 24px 26px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef3fa 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-y: auto;
+    user-select: text;
+  }
+
+  .vr-info-panel {
+    background: #ffffff;
+    border: 1px solid #d8e1ec;
+    border-left: 4px solid #0078d4;
+    padding: 20px 22px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   }
 
   .vr-badge {
     display: inline-block;
-    font-size: 0.72rem;
+    font-size: 0.82rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    letter-spacing: 0.08em;
+    color: #0078d4;
+    background: rgba(0, 120, 212, 0.08);
+    border: 1px solid rgba(0, 120, 212, 0.3);
     padding: 4px 12px;
     border-radius: 0;
-    margin-bottom: 12px;
-  }
-
-  .vr-modal-card h2 {
-    font-size: 1.5rem;
-    font-weight: 800;
     margin-bottom: 10px;
   }
 
+  .vr-modal-card h2 {
+    font-size: 1.72rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
   .vr-modal-card p {
-    font-size: 0.9rem;
-    color: #cbd5e1;
-    line-height: 1.7;
-    margin-bottom: 18px;
+    font-size: 1rem;
+    color: #334155;
+    line-height: 1.8;
+    margin-bottom: 0;
   }
 
   .vr-cta-stack {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 12px;
   }
 
   .vr-primary-link {
@@ -887,19 +911,19 @@
     justify-content: center;
     gap: 8px;
     text-decoration: none;
-    background: linear-gradient(135deg, #00A8E8, #7B61FF);
-    color: #fff;
+    background: #0078d4;
+    border: 1.5px solid #0078d4;
+    color: #ffffff;
     font-weight: 800;
-    font-size: 0.92rem;
-    padding: 13px 18px;
+    font-size: 1.02rem;
+    padding: 15px 20px;
     border-radius: 0;
-    box-shadow: 0 8px 22px rgba(0, 168, 232, 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: background 0.16s ease, border-color 0.16s ease;
   }
 
   .vr-primary-link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(123, 97, 255, 0.45);
+    background: #0369a1;
+    border-color: #0369a1;
   }
 
   .vr-secondary-link {
@@ -908,24 +932,25 @@
     justify-content: center;
     gap: 8px;
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #e2e8f0;
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 11px 16px;
+    background: #ffffff;
+    border: 1.5px solid #0078d4;
+    color: #0078d4;
+    font-weight: 800;
+    font-size: 0.96rem;
+    padding: 13px 18px;
     border-radius: 0;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background 0.16s ease, color 0.16s ease;
   }
 
   .vr-secondary-link:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: #38bdf8;
+    background: rgba(0, 120, 212, 0.08);
+    color: #0369a1;
   }
 
   .profile-modal-card {
-    width: min(780px, 94vw);
-    max-height: 88vh;
+    width: min(1240px, 94vw);
+    height: min(820px, 91vh);
+    max-height: 92vh;
     padding: 0;
     background: #f3f6fb;
     border: 1px solid rgba(15, 23, 42, 0.24);
@@ -937,14 +962,14 @@
   }
 
   .win-titlebar {
-    height: 40px;
+    height: 44px;
     flex-shrink: 0;
     background: #eef2f8;
     border-bottom: 1px solid #d8e1ec;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-left: 14px;
+    padding-left: 16px;
     user-select: none;
   }
 
@@ -952,7 +977,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: #1e293b;
     letter-spacing: 0.04em;
@@ -1049,15 +1074,15 @@
 
   .win-role-tag {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 800;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     color: #0078d4;
     margin-bottom: 4px;
   }
 
   .profile-modal-card h2 {
-    font-size: 1.48rem;
+    font-size: 1.78rem;
     font-weight: 900;
     color: #0f172a;
     line-height: 1.25;
@@ -1065,23 +1090,25 @@
   }
 
   .profile-affiliation {
-    font-size: 0.84rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: #475569;
     margin: 0;
   }
 
   .win-content-grid {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: 0.92fr 1.08fr;
-    gap: 16px;
+    gap: 18px;
     align-items: stretch;
   }
 
   .win-panel {
     background: #ffffff;
     border: 1px solid #d8e1ec;
-    padding: 16px 18px;
+    padding: 18px 22px;
     display: flex;
     flex-direction: column;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
@@ -1095,12 +1122,22 @@
     min-height: 0;
   }
 
+  .win-left-stack > .win-panel:first-child {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .win-left-stack > .win-panel:last-child {
+    flex: 0 0 auto;
+    padding: 14px 20px;
+  }
+
   .profile-activity-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    font-size: 0.81rem;
+    gap: 9px;
+    font-size: 0.95rem;
     color: #334155;
   }
 
@@ -1116,7 +1153,7 @@
     color: #0078d4;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
-    min-width: 118px;
+    min-width: 88px;
   }
 
   .profile-activity-role {
@@ -1125,27 +1162,27 @@
   }
 
   .win-section-title {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: #0078d4;
     text-transform: uppercase;
     padding-bottom: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border-bottom: 1px solid #e2e8f0;
   }
 
   .profile-modal-card p {
-    font-size: 0.85rem;
-    line-height: 1.75;
+    font-size: 0.98rem;
+    line-height: 1.78;
     color: #334155;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
 
   .profile-skills {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
     margin-top: auto;
   }
 
@@ -1153,13 +1190,14 @@
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
     color: #1e293b;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 6px 12px;
     border-radius: 0;
   }
 
   .profile-history-panel {
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -1168,8 +1206,9 @@
   .profile-history-groups {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-height: 270px;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding-right: 6px;
     scrollbar-width: thin;
@@ -1177,14 +1216,14 @@
   }
 
   .profile-history-year {
-    font-size: 0.72rem;
+    font-size: 0.84rem;
     font-weight: 900;
     letter-spacing: 0.08em;
     color: #ffffff;
     background: #0078d4;
     display: inline-block;
-    padding: 2px 8px;
-    margin-bottom: 5px;
+    padding: 3px 10px;
+    margin-bottom: 6px;
     border-radius: 0;
   }
 
@@ -1192,29 +1231,29 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    font-size: 0.8rem;
+    gap: 7px;
+    font-size: 0.94rem;
     color: #334155;
   }
 
   .profile-history-list li {
     display: flex;
     gap: 10px;
-    line-height: 1.48;
+    line-height: 1.52;
   }
 
   .profile-history-date {
     font-weight: 800;
     color: #0078d4;
     flex-shrink: 0;
-    min-width: 58px;
+    min-width: 72px;
     font-variant-numeric: tabular-nums;
   }
 
   .profile-history-note {
     color: #475569;
-    font-size: 0.76rem;
-    padding-left: 8px;
+    font-size: 0.88rem;
+    padding-left: 10px;
     border-left: 2px solid #cbd5e1;
     margin-top: 2px;
   }
@@ -1229,7 +1268,7 @@
     color: #0078d4;
     font: inherit;
     font-weight: 700;
-    padding: 0 5px;
+    padding: 1px 6px;
     margin: 0 1px;
     cursor: pointer;
     vertical-align: baseline;
@@ -1246,12 +1285,12 @@
     background: #f8fafc;
     border: 1px solid #d8e1ec;
     border-left: 4px solid #0078d4;
-    padding: 14px 16px;
+    padding: 14px 18px;
     border-radius: 0;
-    font-size: 0.83rem;
-    line-height: 1.75;
+    font-size: 0.96rem;
+    line-height: 1.78;
     color: #334155;
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1299,9 +1338,9 @@
     background: #ffffff;
     color: #1e293b;
     border: 1px solid #cbd5e1;
-    padding: 6px 14px;
+    padding: 7px 16px;
     border-radius: 0;
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
     transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -1329,8 +1368,19 @@
   }
 
   @media (max-width: 720px) {
+    .profile-modal-card {
+      height: auto;
+    }
     .win-content-grid {
+      flex: 0 0 auto;
       grid-template-columns: 1fr;
+    }
+    .win-left-stack > .win-panel:first-child,
+    .profile-history-panel {
+      flex: 0 0 auto;
+    }
+    .profile-history-groups {
+      max-height: 280px;
     }
     .win-hero-card {
       padding: 14px;
@@ -1398,17 +1448,17 @@
   }
 
   #profileOverlay.is-fullscreen .win-role-tag {
-    font-size: 0.86rem;
+    font-size: 1rem;
     margin-bottom: 6px;
   }
 
   #profileOverlay.is-fullscreen .profile-modal-card h2 {
-    font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+    font-size: clamp(2.2rem, 3vw, 2.95rem);
     margin-bottom: 6px;
   }
 
   #profileOverlay.is-fullscreen .profile-affiliation {
-    font-size: clamp(0.98rem, 1.15vw, 1.18rem);
+    font-size: clamp(1.12rem, 1.32vw, 1.36rem);
   }
 
   #profileOverlay.is-fullscreen .win-content-grid {
@@ -1423,31 +1473,36 @@
 
   #profileOverlay.is-fullscreen .win-left-stack,
   #profileOverlay.is-fullscreen .win-right-stack {
-    gap: 24px;
+    gap: 20px;
   }
 
-  #profileOverlay.is-fullscreen .win-left-stack > .win-panel,
-  #profileOverlay.is-fullscreen .win-right-stack > .win-panel {
-    flex: 1;
+  #profileOverlay.is-fullscreen .win-left-stack > .win-panel:first-child {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  #profileOverlay.is-fullscreen .win-left-stack > .win-panel:last-child {
+    flex: 0 0 auto;
+    padding: 16px 26px;
   }
 
   #profileOverlay.is-fullscreen .profile-activity-list {
-    font-size: clamp(0.94rem, 1.06vw, 1.1rem);
-    gap: 12px;
+    font-size: clamp(1.06rem, 1.2vw, 1.24rem);
+    gap: 9px;
   }
 
   #profileOverlay.is-fullscreen .profile-activity-period {
-    min-width: 148px;
+    min-width: 108px;
   }
 
   #profileOverlay.is-fullscreen .win-section-title {
-    font-size: 0.88rem;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    font-size: 1.02rem;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
   }
 
   #profileOverlay.is-fullscreen .profile-modal-card p {
-    font-size: clamp(0.98rem, 1.12vw, 1.15rem);
+    font-size: clamp(1.12rem, 1.28vw, 1.34rem);
     line-height: 1.88;
     margin-bottom: 20px;
   }
@@ -1457,12 +1512,12 @@
   }
 
   #profileOverlay.is-fullscreen .profile-skill-pill {
-    font-size: clamp(0.86rem, 0.96vw, 1rem);
-    padding: 7px 14px;
+    font-size: clamp(0.98rem, 1.1vw, 1.15rem);
+    padding: 8px 16px;
   }
 
   #profileOverlay.is-fullscreen .profile-history-panel {
-    flex: 1.45;
+    flex: 1 1 0;
     min-height: 0;
   }
 
@@ -1474,24 +1529,29 @@
   }
 
   #profileOverlay.is-fullscreen .profile-history-year {
-    font-size: 0.82rem;
-    padding: 3px 10px;
+    font-size: 0.96rem;
+    padding: 3px 12px;
     margin-bottom: 8px;
   }
 
   #profileOverlay.is-fullscreen .profile-history-list {
-    font-size: clamp(0.92rem, 1.04vw, 1.08rem);
-    gap: 8px;
+    font-size: clamp(1.06rem, 1.2vw, 1.24rem);
+    gap: 9px;
   }
 
   #profileOverlay.is-fullscreen .profile-history-date {
-    min-width: 76px;
+    min-width: 90px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-note {
+    font-size: clamp(0.98rem, 1.1vw, 1.14rem);
   }
 
   #profileOverlay.is-fullscreen .profile-contact-box {
-    padding: 22px 26px;
-    font-size: clamp(0.96rem, 1.1vw, 1.12rem);
-    line-height: 1.9;
+    flex: 0 0 auto;
+    padding: 16px 26px;
+    font-size: clamp(1.08rem, 1.22vw, 1.26rem);
+    line-height: 1.78;
   }
 
   #profileOverlay.is-fullscreen .win-footer-bar {
@@ -1499,8 +1559,8 @@
   }
 
   #profileOverlay.is-fullscreen .win-action-btn {
-    font-size: 0.88rem;
-    padding: 8px 18px;
+    font-size: 0.98rem;
+    padding: 9px 20px;
   }
 
   /* Child Windows Preview Popup inside Profile Window */
@@ -1527,8 +1587,8 @@
   }
 
   .win-subwindow {
-    width: min(560px, 92vw);
-    max-height: 82vh;
+    width: min(740px, 92vw);
+    max-height: 88vh;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.28);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.16);
@@ -1548,12 +1608,12 @@
   }
 
   .win-subwindow-body {
-    padding: 18px 20px;
+    padding: 20px 22px;
     background: #f8fafc;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
     color: #0f172a;
     user-select: text;
   }
@@ -1562,15 +1622,15 @@
     align-self: flex-start;
     background: var(--preview-accent, #0078d4);
     color: #ffffff;
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 0;
   }
 
   .win-subwindow-title {
-    font-size: 1.32rem;
+    font-size: 1.52rem;
     font-weight: 900;
     color: #0f172a;
     line-height: 1.3;
@@ -1579,10 +1639,10 @@
   }
 
   .win-subwindow-catch {
-    font-size: 0.86rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: #334155;
-    line-height: 1.55;
+    line-height: 1.58;
   }
 
   .win-subwindow-thumb {
@@ -1605,9 +1665,9 @@
     background: #ffffff;
     border: 1px solid #d8e1ec;
     border-left: 4px solid var(--preview-accent, #0078d4);
-    padding: 12px 14px;
-    font-size: 0.84rem;
-    line-height: 1.72;
+    padding: 14px 16px;
+    font-size: 0.96rem;
+    line-height: 1.76;
     color: #334155;
     white-space: pre-line;
   }
@@ -1615,16 +1675,16 @@
   .win-subwindow-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
   }
 
   .win-subwindow-tag {
-    font-size: 0.72rem;
+    font-size: 0.84rem;
     font-weight: 700;
     color: var(--preview-accent, #0078d4);
     background: #ffffff;
     border: 1px solid var(--preview-accent, #0078d4);
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 0;
   }
 
@@ -2199,19 +2259,19 @@
 
   #notebookOverlay.is-fullscreen .sticky-cat {
     align-self: flex-start;
-    font-size: clamp(0.86rem, 1.02vw, 1.04rem);
-    padding: 6px 16px;
+    font-size: clamp(0.96rem, 1.15vw, 1.18rem);
+    padding: 7px 18px;
     margin-bottom: 14px;
   }
 
   #notebookOverlay.is-fullscreen .work-hand-title {
-    font-size: clamp(1.85rem, 2.4vw, 2.55rem);
+    font-size: clamp(2.1rem, 2.7vw, 2.9rem);
     margin-bottom: 12px;
     padding-bottom: 12px;
   }
 
   #notebookOverlay.is-fullscreen .work-catch-note {
-    font-size: clamp(1rem, 1.15vw, 1.22rem);
+    font-size: clamp(1.14rem, 1.3vw, 1.38rem);
     margin-bottom: 16px;
     line-height: 1.65;
   }
@@ -2222,8 +2282,8 @@
   }
 
   #notebookOverlay.is-fullscreen .movie-meta-chip {
-    font-size: clamp(0.84rem, 0.95vw, 0.98rem);
-    padding: 5px 12px;
+    font-size: clamp(0.96rem, 1.1vw, 1.14rem);
+    padding: 6px 14px;
   }
 
   #notebookOverlay.is-fullscreen .scrap-tags {
@@ -2232,8 +2292,8 @@
   }
 
   #notebookOverlay.is-fullscreen .scrap-tag {
-    font-size: clamp(0.84rem, 0.95vw, 0.98rem);
-    padding: 4px 12px;
+    font-size: clamp(0.96rem, 1.1vw, 1.14rem);
+    padding: 5px 14px;
   }
 
   #notebookOverlay.is-fullscreen .masking-tape {
@@ -2273,8 +2333,8 @@
   }
 
   #notebookOverlay.is-fullscreen .polaroid-caption {
-    font-size: 0.85rem;
-    bottom: 11px;
+    font-size: 0.96rem;
+    bottom: 10px;
   }
 
   #notebookOverlay.is-fullscreen .movie-polaroid {
@@ -2306,7 +2366,7 @@
   }
 
   #notebookOverlay.is-fullscreen .paper-section-label {
-    font-size: clamp(0.86rem, 0.98vw, 1.02rem);
+    font-size: clamp(0.98rem, 1.12vw, 1.16rem);
     margin-bottom: 10px;
   }
 
@@ -2316,16 +2376,16 @@
   }
 
   #notebookOverlay.is-fullscreen .step-note {
-    padding: 14px 16px;
+    padding: 15px 18px;
   }
 
   #notebookOverlay.is-fullscreen .step-num {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     margin-bottom: 5px;
   }
 
   #notebookOverlay.is-fullscreen .step-txt {
-    font-size: clamp(0.95rem, 1.08vw, 1.14rem);
+    font-size: clamp(1.06rem, 1.22vw, 1.28rem);
     line-height: 1.5;
   }
 
@@ -2347,8 +2407,8 @@
 
   #notebookOverlay.is-fullscreen .paper-desc-box {
     flex: 1;
-    padding: 20px 24px;
-    font-size: clamp(0.98rem, 1.12vw, 1.18rem);
+    padding: 22px 26px;
+    font-size: clamp(1.1rem, 1.26vw, 1.34rem);
     line-height: 1.85;
     overflow-y: auto;
   }
@@ -2446,24 +2506,48 @@
 ========================================================================= -->
 <div class="overlay-backdrop" id="vrOverlay" role="dialog" aria-modal="true" aria-label="VRポートフォリオ空間案内">
   <div class="desk-card-modal vr-modal-card">
-    <button class="modal-close-x" data-close-overlay aria-label="閉じる">&times;</button>
-    <span class="vr-badge">VR SPACE / COMPARISON EXPERIMENT</span>
-    <h2>VRポートフォリオ空間へ移動</h2>
-    <p>
-      現在閲覧している「Web 3Dデスク型ポートフォリオ」との比較体験用として、Meta Quest / WebXR 等で体験できる <strong>VRポートフォリオ空間</strong> を制作しています。<br>
-      別タブからVR空間へアクセスし、空間内での作品鑑賞を体験したあと、卒業研究アンケートへのご協力をお願いいたします。
-    </p>
-    <div class="vr-cta-stack">
-      <!-- ★VRポートフォリオ空間のURLを公開先URLに差し替えてください -->
-      <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer">
-        VRポートフォリオ空間を開く（別タブ） &#8599;
-      </a>
-      <!-- ★卒業研究アンケート（Googleフォーム等）のURLに差し替えてください -->
-      <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer">
-        卒業研究 比較評価アンケートへ回答する &#8599;
-      </a>
+    <div class="win-titlebar">
+      <div class="win-title-left">
+        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>VR PORTFOLIO SPACE</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-ctrl-btn" type="button" data-close-overlay title="最小化（机に戻る）" aria-label="最小化">&#x2015;</button>
+        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="閉じる" aria-label="閉じる">&#x2715;</button>
+      </div>
     </div>
-    <button class="book-nav-btn" style="width:100%" data-close-overlay type="button">&larr; クリエイターの机に戻る</button>
+
+    <div class="vr-window-body">
+      <div class="vr-info-panel">
+        <span class="vr-badge">VR SPACE / COMPARISON EXPERIMENT</span>
+        <h2>VRポートフォリオ空間へ移動</h2>
+        <p>
+          現在閲覧している「Web 3Dデスク型ポートフォリオ」との比較体験用として、Meta Quest / WebXR 等で体験できる <strong>VRポートフォリオ空間</strong> を制作しています。<br>
+          別タブからVR空間へアクセスし、空間内での作品鑑賞を体験したあと、卒業研究アンケートへのご協力をお願いいたします。
+        </p>
+      </div>
+
+      <div class="vr-cta-stack">
+        <!-- ★VRポートフォリオ空間のURLを公開先URLに差し替えてください -->
+        <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer">
+          VRポートフォリオ空間を開く（別タブ） &#8599;
+        </a>
+        <!-- ★卒業研究アンケート（Googleフォーム等）のURLに差し替えてください -->
+        <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer">
+          卒業研究 比較評価アンケートへ回答する &#8599;
+        </a>
+      </div>
+    </div>
+
+    <div class="win-footer-bar">
+      <div class="win-footer-status">
+        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>VR Space — Comparison Experiment</span>
+      </div>
+      <div class="win-footer-actions">
+        <button class="win-action-btn win-return-btn" data-close-overlay type="button">&larr; 机に戻る</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2522,9 +2606,9 @@
           <div class="win-panel">
             <div class="win-section-title">学内活動・役職（ACTIVITY / ROLE）</div>
             <ul class="profile-activity-list">
-              <li><span class="profile-activity-period">2024.04 – 2027.03</span><span class="profile-activity-role">VRプロジェクト 責任者</span></li>
-              <li><span class="profile-activity-period">2025.09 – 2027.03</span><span class="profile-activity-role">授業SA（スチューデント・アシスタント）</span></li>
-              <li><span class="profile-activity-period">2023.04 – 2027.03</span><span class="profile-activity-role">大学広報スタッフ</span></li>
+              <li><span class="profile-activity-period">2024.04 –</span><span class="profile-activity-role">VRプロジェクト 責任者</span></li>
+              <li><span class="profile-activity-period">2025.09 –</span><span class="profile-activity-role">授業SA（スチューデント・アシスタント）</span></li>
+              <li><span class="profile-activity-period">2023.04 –</span><span class="profile-activity-role">大学広報スタッフ</span></li>
             </ul>
           </div>
         </div>
@@ -2552,7 +2636,7 @@
                   <li><span class="profile-history-date">08.08–10</span><span>地球を愛する学園祭「推し活フォトスポット改」<button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="3">「声で花火」&#8599;</button> 展示</span></li>
                   <li><span class="profile-history-date">06.08</span><span>こどもフェスティバル <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="4">「QR動物園」&#8599;</button> 展示</span></li>
                   <li><span class="profile-history-date">03.02</span><span>愛知県立尾西高等学校 閉校式 設営</span></li>
-                  <li><span class="profile-history-date">02.07</span><span>第18回 サウンドゼミコンサート「QUARTETTO」</span></li>
+                  <li><span class="profile-history-date">02.07</span><span>第18回 サウンドゼミコンサート「QUARTETTO」（映像卓）</span></li>
                   <li class="profile-history-note"><span>ほか、広報スタッフとしてオープンキャンパス・大学見学での作品展示および出前授業サポート（計6回）</span></li>
                 </ul>
               </div>
@@ -2562,9 +2646,9 @@
                   <li><span class="profile-history-date">11.23–24</span><span>Ogaki Mini Maker Faire 2024「ホログラフィックステージ」出展</span></li>
                   <li><span class="profile-history-date">10.20</span><span>稲友祭り2024 <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="2">「推し活フォトスポット」&#8599;</button> 展示</span></li>
                   <li><span class="profile-history-date">09.07</span><span>愛知県立美和高等学校 文化祭「手裏剣投げゲーム」「小型ポリッドスクリーン」展示</span></li>
-                  <li><span class="profile-history-date">07.16</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="right">サウンド製作ゼミ SUMMER LIVE 2024&#8599;</button></span></li>
+                  <li><span class="profile-history-date">07.16</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="right">サウンド製作ゼミ SUMMER LIVE 2024&#8599;</button>（映像卓・編集）</span></li>
                   <li><span class="profile-history-date">06.09</span><span>こどもフェスティバル <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="0">「海中フォトスポット」&#8599;</button> 展示</span></li>
-                  <li><span class="profile-history-date">02.09</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="left">第17回 サウンドゼミコンサート「Hasta La Vista」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">02.09</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="left">第17回 サウンドゼミコンサート「Hasta La Vista」&#8599;</button>（映像卓・編集）</span></li>
                   <li class="profile-history-note"><span>ほか、広報スタッフとしてオープンキャンパス・大学見学にてVRプロジェクト紹介・作品展示（計7回）</span></li>
                 </ul>
               </div>
@@ -2572,7 +2656,7 @@
                 <div class="profile-history-year">2023</div>
                 <ul class="profile-history-list">
                   <li><span class="profile-history-date">10.29</span><span>稲友祭り2023</span></li>
-                  <li><span class="profile-history-date">07.18</span><span>サウンド製作ゼミ SUMMER LIVE 2023</span></li>
+                  <li><span class="profile-history-date">07.18</span><span>サウンド製作ゼミ SUMMER LIVE 2023（映像卓）</span></li>
                   <li class="profile-history-note"><span>ほか、広報スタッフとしてオープンキャンパス運営に参加（計6回）</span></li>
                 </ul>
               </div>
@@ -2921,7 +3005,7 @@ const NOTEBOOKS = {
           eventDate: "2024.02.09 開催",
           channel: "名古屋文理大学サウンド制作研究室",
           catch: "学生オリジナル楽曲から音響・照明・舞台・映像配信まで学生主体で作り上げた大ホールコンサート",
-          tags: ["#サウンド制作研究室", "#ゼミコンサート", "#マルチカメラ編集", "#動画編集"]
+          tags: ["#サウンド制作研究室", "#ゼミコンサート", "#映像卓", "#マルチカメラ編集", "#動画編集"]
         },
         rightVideo: {
           title: "サウンド制作ゼミ「SUMMER LIVE 2024」",
@@ -2931,7 +3015,7 @@ const NOTEBOOKS = {
           eventDate: "2024.07.16 開催",
           channel: "名古屋文理大学サウンド制作研究室",
           catch: "学内開催サマーライブのマルチカメラ編集・学生オリジナル楽曲の迫力を届けるライブ映像",
-          tags: ["#サウンド制作研究室", "#SUMMERLIVE2024", "#マルチカメラ編集", "#動画編集"]
+          tags: ["#サウンド制作研究室", "#SUMMERLIVE2024", "#映像卓", "#マルチカメラ編集", "#動画編集"]
         }
       }
     ]
