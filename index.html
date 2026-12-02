@@ -924,54 +924,678 @@
   }
 
   .profile-modal-card {
-    background-color: #fffdf6;
-    background-image: linear-gradient(rgba(100, 116, 139, 0.12) 1px, transparent 1px);
-    background-size: 100% 26px;
-    border: 2px solid #d4b895;
-    border-top: 12px solid #eab308;
-    color: #26221e;
-    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
+    width: min(780px, 94vw);
+    max-height: 88vh;
+    padding: 0;
+    background: #f3f6fb;
+    border: 1px solid rgba(15, 23, 42, 0.24);
+    color: #0f172a;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .win-titlebar {
+    height: 40px;
+    flex-shrink: 0;
+    background: #eef2f8;
+    border-bottom: 1px solid #d8e1ec;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 14px;
+    user-select: none;
+  }
+
+  .win-title-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: 0.04em;
+  }
+
+  .win-logo-mini {
+    display: grid;
+    grid-template-columns: repeat(2, 6px);
+    grid-template-rows: repeat(2, 6px);
+    gap: 1.5px;
+    flex-shrink: 0;
+  }
+
+  .win-logo-mini span {
+    background: #0078d4;
+    display: block;
+  }
+
+  .win-controls {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+  }
+
+  .win-ctrl-btn {
+    width: 46px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-size: 0.92rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .win-ctrl-btn:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+
+  .win-ctrl-btn.win-close:hover {
+    background: #e81123;
+    color: #ffffff;
+  }
+
+  .win-window-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef3fa 100%);
+    user-select: text;
+  }
+
+  .win-hero-card {
+    background: #ffffff;
+    border: 1px solid #d8e1ec;
+    border-left: 4px solid #0078d4;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .win-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #00A8E8, #7B61FF);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 120, 212, 0.25);
+  }
+
+  .win-avatar svg {
+    width: 36px;
+    height: 36px;
+    fill: #ffffff;
+  }
+
+  .win-hero-info {
+    min-width: 0;
+  }
+
+  .win-role-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #0078d4;
+    margin-bottom: 4px;
   }
 
   .profile-modal-card h2 {
     font-size: 1.48rem;
     font-weight: 900;
-    margin-bottom: 8px;
+    color: #0f172a;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .profile-affiliation {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #475569;
+    margin: 0;
+  }
+
+  .win-content-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .win-panel {
+    background: #ffffff;
+    border: 1px solid #d8e1ec;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .win-right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .win-section-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #0078d4;
+    text-transform: uppercase;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
   }
 
   .profile-modal-card p {
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     line-height: 1.75;
-    color: #4b443d;
-    margin-bottom: 16px;
+    color: #334155;
+    margin-bottom: 14px;
   }
 
   .profile-skills {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 18px;
+    gap: 7px;
+    margin-top: auto;
   }
 
   .profile-skill-pill {
-    background: #fff;
-    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
     color: #1e293b;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 5px 11px;
+    padding: 4px 10px;
     border-radius: 0;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  }
+
+  .profile-history-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .profile-history-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+  }
+
+  .profile-history-year {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    background: #0078d4;
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    border-radius: 0;
+  }
+
+  .profile-history-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.8rem;
+    color: #334155;
+  }
+
+  .profile-history-list li {
+    display: flex;
+    gap: 10px;
+    line-height: 1.48;
+  }
+
+  .profile-history-date {
+    font-weight: 800;
+    color: #0078d4;
+    flex-shrink: 0;
+    min-width: 58px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .profile-work-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(0, 120, 212, 0.08);
+    border: 1px solid rgba(0, 120, 212, 0.32);
+    border-radius: 0;
+    color: #0078d4;
+    font: inherit;
+    font-weight: 700;
+    padding: 0 5px;
+    margin: 0 1px;
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .profile-work-jump:hover {
+    background: #0078d4;
+    border-color: #0078d4;
+    color: #ffffff;
   }
 
   .profile-contact-box {
-    background: rgba(234, 179, 8, 0.12);
-    border-left: 4px solid #eab308;
-    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #d8e1ec;
+    border-left: 4px solid #0078d4;
+    padding: 14px 16px;
     border-radius: 0;
+    font-size: 0.83rem;
+    line-height: 1.75;
+    color: #334155;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .profile-contact-box a {
+    color: #0078d4;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0, 120, 212, 0.35);
+  }
+
+  .profile-contact-box a:hover {
+    color: #0369a1;
+    border-bottom-color: #0369a1;
+  }
+
+  .win-footer-bar {
+    flex-shrink: 0;
+    background: #eef2f8;
+    border-top: 1px solid #d8e1ec;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .win-footer-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  .win-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .win-action-btn {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    padding: 6px 14px;
+    border-radius: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .win-action-btn:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+  }
+
+  .win-action-btn.is-active {
+    background: #0078d4;
+    border-color: #0078d4;
+    color: #ffffff;
+  }
+
+  .win-action-btn.win-return-btn {
+    background: #1e293b;
+    border-color: #1e293b;
+    color: #ffffff;
+  }
+
+  .win-action-btn.win-return-btn:hover {
+    background: #0f172a;
+  }
+
+  @media (max-width: 720px) {
+    .win-content-grid {
+      grid-template-columns: 1fr;
+    }
+    .win-hero-card {
+      padding: 14px;
+      gap: 12px;
+    }
+    .win-avatar {
+      width: 52px;
+      height: 52px;
+    }
+    .win-avatar svg {
+      width: 28px;
+      height: 28px;
+    }
+    .win-footer-status {
+      display: none;
+    }
+    .win-footer-bar {
+      justify-content: flex-end;
+    }
+  }
+
+  /* Profile Windows PC Fullscreen Mode */
+  #profileOverlay.is-fullscreen {
+    padding: 0;
+    background: #0f172a;
+  }
+
+  #profileOverlay.is-fullscreen .profile-modal-card {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  #profileOverlay.is-fullscreen .win-titlebar {
+    height: 46px;
+    padding-left: 20px;
+  }
+
+  #profileOverlay.is-fullscreen .win-title-left {
+    font-size: 0.88rem;
+  }
+
+  #profileOverlay.is-fullscreen .win-window-body {
+    padding: clamp(24px, 3.2vh, 44px) clamp(24px, 4vw, 64px);
+    gap: 24px;
+  }
+
+  #profileOverlay.is-fullscreen .win-hero-card {
+    padding: 26px 32px;
+    gap: 24px;
+  }
+
+  #profileOverlay.is-fullscreen .win-avatar {
+    width: 92px;
+    height: 92px;
+  }
+
+  #profileOverlay.is-fullscreen .win-avatar svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  #profileOverlay.is-fullscreen .win-role-tag {
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-modal-card h2 {
+    font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+    margin-bottom: 6px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-affiliation {
+    font-size: clamp(0.98rem, 1.15vw, 1.18rem);
+  }
+
+  #profileOverlay.is-fullscreen .win-content-grid {
+    flex: 1;
+    min-height: 0;
+    gap: 24px;
+  }
+
+  #profileOverlay.is-fullscreen .win-panel {
+    padding: 24px 28px;
+  }
+
+  #profileOverlay.is-fullscreen .win-right-stack {
+    gap: 24px;
+  }
+
+  #profileOverlay.is-fullscreen .win-right-stack > .win-panel {
+    flex: 1;
+  }
+
+  #profileOverlay.is-fullscreen .win-section-title {
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-modal-card p {
+    font-size: clamp(0.98rem, 1.12vw, 1.15rem);
+    line-height: 1.88;
+    margin-bottom: 20px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-skills {
+    gap: 10px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-skill-pill {
+    font-size: clamp(0.86rem, 0.96vw, 1rem);
+    padding: 7px 14px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-panel {
+    flex: 1.45;
+    min-height: 0;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-groups {
+    gap: 16px;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-year {
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    margin-bottom: 8px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-list {
+    font-size: clamp(0.92rem, 1.04vw, 1.08rem);
+    gap: 8px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-history-date {
+    min-width: 76px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-contact-box {
+    padding: 22px 26px;
+    font-size: clamp(0.96rem, 1.1vw, 1.12rem);
+    line-height: 1.9;
+  }
+
+  #profileOverlay.is-fullscreen .win-footer-bar {
+    padding: 10px 22px;
+  }
+
+  #profileOverlay.is-fullscreen .win-action-btn {
+    font-size: 0.88rem;
+    padding: 8px 18px;
+  }
+
+  /* Child Windows Preview Popup inside Profile Window */
+  .win-subwindow-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    background: rgba(15, 23, 42, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .win-subwindow-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.2s ease, visibility 0s linear 0s;
+  }
+
+  .win-subwindow {
+    width: min(560px, 92vw);
+    max-height: 82vh;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.28);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.16);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.93) translateY(12px);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    will-change: transform, opacity;
+  }
+
+  .win-subwindow-backdrop.active .win-subwindow {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .win-subwindow-body {
+    padding: 18px 20px;
+    background: #f8fafc;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #0f172a;
+    user-select: text;
+  }
+
+  .win-subwindow-cat {
+    align-self: flex-start;
+    background: var(--preview-accent, #0078d4);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 0;
+  }
+
+  .win-subwindow-title {
+    font-size: 1.32rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.3;
+    border-bottom: 2px solid var(--preview-accent, #0078d4);
+    padding-bottom: 8px;
+  }
+
+  .win-subwindow-catch {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.55;
+  }
+
+  .win-subwindow-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #1b2234;
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .win-subwindow-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .win-subwindow-desc {
+    background: #ffffff;
+    border: 1px solid #d8e1ec;
+    border-left: 4px solid var(--preview-accent, #0078d4);
+    padding: 12px 14px;
     font-size: 0.84rem;
-    color: #3f3830;
-    margin-bottom: 16px;
+    line-height: 1.72;
+    color: #334155;
+    white-space: pre-line;
+  }
+
+  .win-subwindow-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .win-subwindow-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--preview-accent, #0078d4);
+    background: #ffffff;
+    border: 1px solid var(--preview-accent, #0078d4);
+    padding: 2px 8px;
+    border-radius: 0;
+  }
+
+  .win-subwindow-footer {
+    background: #eef2f8;
+    border-top: 1px solid #d8e1ec;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .win-action-btn.win-open-book-btn {
+    background: var(--preview-accent, #0078d4);
+    border-color: var(--preview-accent, #0078d4);
+    color: #ffffff;
+  }
+
+  .win-action-btn.win-open-book-btn:hover {
+    filter: brightness(0.92);
   }
 
   .modal-close-x {
@@ -1487,9 +2111,20 @@
 
   #notebookOverlay.is-fullscreen .notebook-topbar {
     margin-bottom: 0;
-    padding: 8px 14px;
+    padding: 10px 18px;
     background: rgba(16, 15, 22, 0.94);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  #notebookOverlay.is-fullscreen .notebook-title-pill {
+    font-size: 0.94rem;
+    padding: 8px 18px;
+  }
+
+  #notebookOverlay.is-fullscreen .book-nav-btn,
+  #notebookOverlay.is-fullscreen .close-desk-btn {
+    font-size: 0.9rem;
+    padding: 8px 18px;
   }
 
   #notebookOverlay.is-fullscreen .book-cover {
@@ -1499,7 +2134,173 @@
   }
 
   #notebookOverlay.is-fullscreen .book-page {
-    padding: 30px 42px 40px;
+    display: flex;
+    flex-direction: column;
+    padding: 34px 48px 46px;
+  }
+
+  #notebookOverlay.is-fullscreen .book-page-left {
+    padding-right: 54px;
+  }
+
+  #notebookOverlay.is-fullscreen .book-page-right {
+    padding-left: 54px;
+  }
+
+  #notebookOverlay.is-fullscreen .sticky-cat {
+    align-self: flex-start;
+    font-size: clamp(0.86rem, 1.02vw, 1.04rem);
+    padding: 6px 16px;
+    margin-bottom: 14px;
+  }
+
+  #notebookOverlay.is-fullscreen .work-hand-title {
+    font-size: clamp(1.85rem, 2.4vw, 2.55rem);
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+
+  #notebookOverlay.is-fullscreen .work-catch-note {
+    font-size: clamp(1rem, 1.15vw, 1.22rem);
+    margin-bottom: 16px;
+    line-height: 1.65;
+  }
+
+  #notebookOverlay.is-fullscreen .movie-meta-strip {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  #notebookOverlay.is-fullscreen .movie-meta-chip {
+    font-size: clamp(0.84rem, 0.95vw, 0.98rem);
+    padding: 5px 12px;
+  }
+
+  #notebookOverlay.is-fullscreen .scrap-tags {
+    gap: 9px;
+    margin-bottom: 20px;
+  }
+
+  #notebookOverlay.is-fullscreen .scrap-tag {
+    font-size: clamp(0.84rem, 0.95vw, 0.98rem);
+    padding: 4px 12px;
+  }
+
+  #notebookOverlay.is-fullscreen .masking-tape {
+    width: 96px;
+    height: 24px;
+    top: -12px;
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-stack {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    gap: 24px;
+    margin-top: 6px;
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-stack.has-two {
+    align-items: stretch;
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 14px 14px 42px;
+    transform: rotate(-0.9deg);
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-card.sub-photo {
+    transform: rotate(1.2deg);
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-img-wrap {
+    flex: 1;
+    min-height: 160px;
+    aspect-ratio: auto;
+  }
+
+  #notebookOverlay.is-fullscreen .polaroid-caption {
+    font-size: 0.85rem;
+    bottom: 11px;
+  }
+
+  #notebookOverlay.is-fullscreen .movie-polaroid {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 46px;
+    margin-top: 6px;
+    transform: rotate(-0.6deg);
+  }
+
+  #notebookOverlay.is-fullscreen .movie-embed-16x9 {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    aspect-ratio: auto;
+  }
+
+  #notebookOverlay.is-fullscreen .yt-play-circle {
+    width: 82px;
+    height: 82px;
+  }
+
+  #notebookOverlay.is-fullscreen .yt-play-circle svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  #notebookOverlay.is-fullscreen .paper-section-label {
+    font-size: clamp(0.86rem, 0.98vw, 1.02rem);
+    margin-bottom: 10px;
+  }
+
+  #notebookOverlay.is-fullscreen .step-flow-list {
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  #notebookOverlay.is-fullscreen .step-note {
+    padding: 14px 16px;
+  }
+
+  #notebookOverlay.is-fullscreen .step-num {
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+  }
+
+  #notebookOverlay.is-fullscreen .step-txt {
+    font-size: clamp(0.95rem, 1.08vw, 1.14rem);
+    line-height: 1.5;
+  }
+
+  #notebookOverlay.is-fullscreen .svg-blueprint-box {
+    flex: 0.85;
+    min-height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+  }
+
+  #notebookOverlay.is-fullscreen .svg-blueprint-box svg {
+    width: 100%;
+    height: 100%;
+    max-height: 260px;
+  }
+
+  #notebookOverlay.is-fullscreen .paper-desc-box {
+    flex: 1;
+    padding: 20px 24px;
+    font-size: clamp(0.98rem, 1.12vw, 1.18rem);
+    line-height: 1.85;
+    overflow-y: auto;
   }
 
   #notebookOverlay.is-fullscreen .mobile-pan-bar {
@@ -1617,34 +2418,138 @@
 </div>
 
 <!-- =========================================================================
-     OVERLAY 3: PROFILE / CONTACT MEMO MODAL
+     OVERLAY 3: PROFILE / CONTACT WINDOWS PC WINDOW MODAL
 ========================================================================= -->
 <div class="overlay-backdrop" id="profileOverlay" role="dialog" aria-modal="true" aria-label="プロフィールと技術スタック">
   <div class="desk-card-modal profile-modal-card">
-    <button class="modal-close-x" data-close-overlay aria-label="閉じる">&times;</button>
-    <span class="sticky-cat" style="--theme-color:#D97706">PROFILE / CONTACT</span>
-    <h2>制作テーマと技術スタック</h2>
-    <p>
-      画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
-      また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
-    </p>
-    <div class="profile-skills">
-      <span class="profile-skill-pill">Unity / C#</span>
-      <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
-      <span class="profile-skill-pill">TouchDesigner</span>
-      <span class="profile-skill-pill">VIVE Tracker</span>
-      <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
-      <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
-      <span class="profile-skill-pill">Three.js / WebGL</span>
-      <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+    <div class="win-titlebar">
+      <div class="win-title-left">
+        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>PROFILE / CONTACT</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-ctrl-btn" type="button" data-close-overlay title="最小化（机に戻る）" aria-label="最小化">&#x2015;</button>
+        <button class="win-ctrl-btn" id="toggleProfileFullscreenBtn" type="button" aria-pressed="false" title="全画面表示を切り替え (F)" aria-label="全画面表示">&#x25A1;</button>
+        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="閉じる" aria-label="閉じる">&#x2715;</button>
+      </div>
     </div>
-    <div class="profile-contact-box">
-      <strong>CONTACT（お問い合わせ）</strong><br>
-      <!-- ★ご自身の連絡先メールアドレスやSNSアカウントに差し替えてください -->
-      Email: your.email@example.com<br>
-      Portfolio: Spatial &amp; xR / Video Production Works (2024–2026)
+
+    <div class="win-window-body">
+      <div class="win-hero-card">
+        <div class="win-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8.5" r="4"></circle>
+            <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"></path>
+          </svg>
+        </div>
+        <div class="win-hero-info">
+          <span class="win-role-tag">INTERACTIVE &amp; xR / VIDEO CREATOR</span>
+          <h2>白石 舞 / Mai Shiraishi</h2>
+          <div class="profile-affiliation">名古屋文理大学 情報メディア学部 情報メディア学科 4年</div>
+        </div>
+      </div>
+
+      <div class="win-content-grid">
+        <div class="win-panel">
+          <div class="win-section-title">About &amp; Tech Stack</div>
+          <p>
+            画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
+            また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
+          </p>
+          <div class="profile-skills">
+            <span class="profile-skill-pill">Unity / C#</span>
+            <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
+            <span class="profile-skill-pill">TouchDesigner</span>
+            <span class="profile-skill-pill">VIVE Tracker</span>
+            <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
+            <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
+            <span class="profile-skill-pill">Three.js / WebGL</span>
+            <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+          </div>
+        </div>
+
+        <div class="win-right-stack">
+          <div class="win-panel profile-history-panel">
+            <div class="win-section-title">展示・活動歴</div>
+            <div class="profile-history-groups">
+              <div>
+                <div class="profile-history-year">2023</div>
+                <ul class="profile-history-list">
+                  <li><span class="profile-history-date">07.18</span><span>サウンド製作ゼミ SUMMER LIVE 2023</span></li>
+                  <li><span class="profile-history-date">10.29</span><span>稲友祭り2023</span></li>
+                </ul>
+              </div>
+              <div>
+                <div class="profile-history-year">2024</div>
+                <ul class="profile-history-list">
+                  <li><span class="profile-history-date">02.09</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="left">第17回 サウンドゼミコンサート「Hasta La Vista」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">05.25</span><span>オープンキャンパス VRプロジェクト紹介</span></li>
+                  <li><span class="profile-history-date">06.09</span><span>こどもフェスティバル <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="0">「海中フォトスポット」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">07.05</span><span>大学見学 VRプロジェクト紹介 <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="1">「七夕フォトスポット」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">07.07</span><span>オープンキャンパス VRプロジェクト紹介 <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="1">「七夕フォトスポット」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">07.16</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="1" data-jump-side="right">サウンド製作ゼミ SUMMER LIVE 2024&#8599;</button></span></li>
+                  <li><span class="profile-history-date">09.07</span><span>美和高校の文化祭「手裏剣投げゲーム」「小型ポリッドスクリーン」</span></li>
+                  <li><span class="profile-history-date">10.20</span><span>稲友祭り2024 <button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="2">「推し活フォトスポット」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">11.20</span><span>大学見学 VRプロジェクト紹介</span></li>
+                  <li><span class="profile-history-date">11.22</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="0" data-jump-side="right">名古屋文理大学コーラスサークル「2024年11月収録ミニコンサート」撮影・動画編集&#8599;</button></span></li>
+                  <li><span class="profile-history-date">11.23–24</span><span>Ogaki Mini Maker Faire 2024「ホログラフィックステージ」</span></li>
+                  <li><span class="profile-history-date">11.26</span><span>大学見学 VRプロジェクト紹介</span></li>
+                  <li><span class="profile-history-date">12.05</span><span>大学見学 VRプロジェクト紹介</span></li>
+                  <li><span class="profile-history-date">12.21</span><span><button class="profile-work-jump" type="button" data-jump-book="movie" data-jump-page="0" data-jump-side="left">名古屋文理大学コーラスサークル「2024ふれ愛演奏会」撮影・動画編集&#8599;</button></span></li>
+                </ul>
+              </div>
+              <div>
+                <div class="profile-history-year">2025</div>
+                <ul class="profile-history-list">
+                  <li><span class="profile-history-date">02.07</span><span>第18回 サウンドゼミコンサート「QUARTETTO」</span></li>
+                  <li><span class="profile-history-date">03.02</span><span>愛知県立尾西高等学校閉校式 設営</span></li>
+                  <li><span class="profile-history-date">08.08–10</span><span>地球を愛する学園祭「推し活フォトスポット改」<button class="profile-work-jump" type="button" data-jump-book="media" data-jump-page="3">「声で花火」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">09.06</span><span>美和高校文化祭 <button class="profile-work-jump" type="button" data-jump-book="mr" data-jump-page="0">「MRプレゼント」&#8599;</button></span></li>
+                  <li><span class="profile-history-date">10.26</span><span>稲友祭2025「VJステージ」</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-contact-box">
+            <div class="win-section-title" style="margin-bottom:8px; padding-bottom:6px;">Contact</div>
+            <div>Email: <a href="mailto:mai2005020122@gmail.com">mai2005020122@gmail.com</a></div>
+            <div>Portfolio: Spatial &amp; xR / Video Production Works (2024–2026)</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <button class="close-desk-btn" style="width:100%; background:#26221e;" data-close-overlay type="button">&larr; 机に戻る</button>
+
+    <div class="win-footer-bar">
+      <div class="win-footer-status">
+        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>白石 舞 — Profile Window</span>
+      </div>
+      <div class="win-footer-actions">
+        <button class="win-action-btn" id="toggleProfileFullscreenBarBtn" type="button" aria-pressed="false">&#x26F6; 全画面</button>
+        <button class="win-action-btn win-return-btn" data-close-overlay type="button">&larr; 机に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Child Windows Popup: Quick Work Preview -->
+  <div class="win-subwindow-backdrop" id="workPreviewBackdrop" role="dialog" aria-modal="true" aria-label="作品プレビューウィンドウ">
+    <div class="win-subwindow" id="workPreviewWindow">
+      <div class="win-titlebar">
+        <div class="win-title-left">
+          <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span id="workPreviewTitlebar">作品プレビュー</span>
+        </div>
+        <div class="win-controls">
+          <button class="win-ctrl-btn win-close" id="closeWorkPreviewX" type="button" title="閉じる" aria-label="閉じる">&#x2715;</button>
+        </div>
+      </div>
+      <div class="win-subwindow-body" id="workPreviewBody"></div>
+      <div class="win-subwindow-footer">
+        <button class="win-action-btn" id="closeWorkPreviewBtn" type="button">閉じる</button>
+        <button class="win-action-btn win-open-book-btn" id="openWorkInBookBtn" type="button">本で詳しく見る &rarr;</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1924,9 +2829,8 @@ const NOTEBOOKS = {
           publishDate: "2024.12.23",
           eventDate: "2024.12.21 開催",
           channel: "なごやぶんりこーらす",
-          duration: "19:49",
           catch: "名古屋文理大学文化フォーラム・大ホールで開催された「ふれ愛演奏会」の演奏映像編集",
-          tags: ["#名古屋文理大学コーラスサークル", "#ふれ愛演奏会", "#大ホール", "#動画編集"]
+          tags: ["#名古屋文理大学コーラスサークル", "#ふれ愛演奏会", "#撮影", "#動画編集"]
         },
         rightVideo: {
           title: "2024年11月収録ミニコンサート",
@@ -1935,9 +2839,8 @@ const NOTEBOOKS = {
           publishDate: "2025.09.21",
           eventDate: "2024.11.22 収録",
           channel: "なごやぶんりこーらす",
-          duration: "25:04",
-          catch: "名古屋文理大学文化フォーラム・小ホールでの収録ミニコンサート映像（映像編集担当）",
-          tags: ["#名古屋文理大学コーラスサークル", "#ミニコンサート", "#映像編集", "#小ホール"]
+          catch: "名古屋文理大学文化フォーラム・小ホールでの収録ミニコンサート映像（撮影・動画編集担当）",
+          tags: ["#名古屋文理大学コーラスサークル", "#ミニコンサート", "#撮影", "#動画編集"]
         }
       },
       {
@@ -1947,11 +2850,10 @@ const NOTEBOOKS = {
           categoryName: "動画 / 名古屋文理大学サウンド制作研究室 (1/2)",
           youtubeUrl: "https://www.youtube.com/embed/Mz5zZ1NVfgg",
           publishDate: "2024.03.08",
-          eventDate: "大ホール LIVE",
+          eventDate: "2024.02.09 開催",
           channel: "名古屋文理大学サウンド制作研究室",
-          duration: "2:40:41",
           catch: "学生オリジナル楽曲から音響・照明・舞台・映像配信まで学生主体で作り上げた大ホールコンサート",
-          tags: ["#サウンド制作研究室", "#ゼミコンサート", "#マルチカメラ編集", "#大ホール"]
+          tags: ["#サウンド制作研究室", "#ゼミコンサート", "#マルチカメラ編集", "#動画編集"]
         },
         rightVideo: {
           title: "サウンド制作ゼミ「SUMMER LIVE 2024」",
@@ -1960,9 +2862,8 @@ const NOTEBOOKS = {
           publishDate: "2024.09.24",
           eventDate: "2024.07.16 開催",
           channel: "名古屋文理大学サウンド制作研究室",
-          duration: "1:03:25",
           catch: "学内開催サマーライブのマルチカメラ編集・学生オリジナル楽曲の迫力を届けるライブ映像",
-          tags: ["#サウンド制作研究室", "#SUMMERLIVE2024", "#マルチカメラ編集", "#ライブ映像"]
+          tags: ["#サウンド制作研究室", "#SUMMERLIVE2024", "#マルチカメラ編集", "#動画編集"]
         }
       }
     ]
@@ -2303,24 +3204,27 @@ function createLaptopScreenTexture() {
   ctx.beginPath(); ctx.arc(avX, avY + 46, 38, Math.PI, Math.PI * 2); ctx.fill();
 
   ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 20px "Segoe UI", sans-serif';
-  ctx.fillText('INTERACTIVE & xR / VIDEO CREATOR', 368, 222);
+  ctx.font = 'bold 19px "Segoe UI", sans-serif';
+  ctx.fillText('INTERACTIVE & xR / VIDEO CREATOR', 368, 224);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '900 50px "Segoe UI", sans-serif';
-  ctx.fillText('PROFILE / CONTACT', 366, 284);
+  ctx.font = '900 42px "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  ctx.fillText('白石 舞 / Mai Shiraishi', 366, 282, 500);
 
   ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(368, 306, 468, 2);
+  ctx.fillRect(368, 304, 500, 2);
 
-  ctx.fillStyle = '#334155';
-  ctx.font = 'bold 22px "Segoe UI", sans-serif';
-  ctx.fillText('Unity  •  Meta Quest 3  •  TouchDesigner', 368, 352);
-  ctx.fillText('Polid Screen  •  VIVE  •  Video Editing', 368, 388);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 20px "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  ctx.fillText('名古屋文理大学 情報メディア学部 情報メディア学科 4年', 368, 344, 500);
 
   ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 19px "Segoe UI", sans-serif';
-  ctx.fillText('✉ Contact / Tech Stack / About Creator', 368, 452);
+  ctx.font = 'bold 18px "Segoe UI", sans-serif';
+  ctx.fillText('Unity  •  Meta Quest 3  •  TouchDesigner  •  Video', 368, 396, 500);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 17px "Segoe UI", sans-serif';
+  ctx.fillText('PROFILE / CONTACT', 368, 456);
 
   // Windows Taskbar (bottom)
   const tbY = 584, tbH = 56;
@@ -3297,6 +4201,17 @@ const flipBack = document.getElementById('flipBack');
 const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
 const toggleFullscreenBtn = document.getElementById('toggleFullscreenBtn');
+const toggleProfileFullscreenBtn = document.getElementById('toggleProfileFullscreenBtn');
+const toggleProfileFullscreenBarBtn = document.getElementById('toggleProfileFullscreenBarBtn');
+const workPreviewBackdrop = document.getElementById('workPreviewBackdrop');
+const workPreviewWindow = document.getElementById('workPreviewWindow');
+const workPreviewTitlebar = document.getElementById('workPreviewTitlebar');
+const workPreviewBody = document.getElementById('workPreviewBody');
+const closeWorkPreviewX = document.getElementById('closeWorkPreviewX');
+const closeWorkPreviewBtn = document.getElementById('closeWorkPreviewBtn');
+const openWorkInBookBtn = document.getElementById('openWorkInBookBtn');
+let previewTargetBook = null;
+let previewTargetPage = 0;
 const edgePrev = document.getElementById('edgePrev');
 const edgeNext = document.getElementById('edgeNext');
 const flipGuideText = document.getElementById('flipGuideText');
@@ -3338,7 +4253,6 @@ function buildMovieCardHTML(video) {
   const metaItems = [];
   if (video.publishDate) metaItems.push(`<span class="movie-meta-chip">公開日: ${video.publishDate}</span>`);
   if (video.eventDate) metaItems.push(`<span class="movie-meta-chip">${video.eventDate}</span>`);
-  if (video.duration) metaItems.push(`<span class="movie-meta-chip">再生時間: ${video.duration}</span>`);
   if (video.channel) metaItems.push(`<span class="movie-meta-chip">CH: ${video.channel}</span>`);
   const metaStripHTML = metaItems.length ? `<div class="movie-meta-strip">${metaItems.join('')}</div>` : '';
   const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
@@ -3836,7 +4750,7 @@ function flipToPage(targetIdx) {
   flipSheet.addEventListener('animationend', finishFlip);
 }
 
-function openTargetById(id) {
+function openTargetById(id, initialPageIdx = 0) {
   const item = interactiveObjects.find(o => o.id === id);
   if (!item) return;
 
@@ -3870,18 +4784,20 @@ function openTargetById(id) {
   const destCamLook = item.camLook.clone();
 
   if (id === 'media' || id === 'mr' || id === 'movie') {
+    const nb = NOTEBOOKS[id];
+    const safePageIdx = Math.max(0, Math.min(nb.pages.length - 1, initialPageIdx | 0));
     currentNotebookKey = id;
-    currentPageIdx = 0;
+    currentPageIdx = safePageIdx;
     mobileSide = 0;
     isFlipping = false;
     if (isMobileStackedLayout()) {
-      renderMobileSpread(0, 0);
+      renderMobileSpread(safePageIdx, 0);
       destCamPos.copy(targetCamPos);
       destCamLook.copy(targetLookAt);
     } else {
       mobileLeftLeaf.innerHTML = '';
       mobileRightLeaf.innerHTML = '';
-      renderStaticSpread(0);
+      renderStaticSpread(safePageIdx);
     }
   } else if (id === 'profile' && !hasViewedProfile) {
     pendingLightSwitchOn = true;
@@ -3906,16 +4822,48 @@ function openTargetById(id) {
 }
 
 let isNotebookFullscreen = false;
+let isProfileFullscreen = false;
 
 function updateFullscreenButtonUI() {
-  if (!toggleFullscreenBtn) return;
-  toggleFullscreenBtn.classList.toggle('is-active', isNotebookFullscreen);
-  toggleFullscreenBtn.setAttribute('aria-pressed', isNotebookFullscreen ? 'true' : 'false');
-  toggleFullscreenBtn.innerHTML = isNotebookFullscreen ? '&#x2715; 全画面解除' : '&#x26F6; 全画面';
+  if (toggleFullscreenBtn) {
+    toggleFullscreenBtn.classList.toggle('is-active', isNotebookFullscreen);
+    toggleFullscreenBtn.setAttribute('aria-pressed', isNotebookFullscreen ? 'true' : 'false');
+    toggleFullscreenBtn.innerHTML = isNotebookFullscreen ? '&#x2715; 全画面解除' : '&#x26F6; 全画面';
+  }
+  if (toggleProfileFullscreenBtn) {
+    toggleProfileFullscreenBtn.setAttribute('aria-pressed', isProfileFullscreen ? 'true' : 'false');
+    toggleProfileFullscreenBtn.innerHTML = isProfileFullscreen ? '&#x2750;' : '&#x25A1;';
+    toggleProfileFullscreenBtn.title = isProfileFullscreen ? '元のサイズに戻す (F)' : '全画面表示を切り替え (F)';
+  }
+  if (toggleProfileFullscreenBarBtn) {
+    toggleProfileFullscreenBarBtn.classList.toggle('is-active', isProfileFullscreen);
+    toggleProfileFullscreenBarBtn.setAttribute('aria-pressed', isProfileFullscreen ? 'true' : 'false');
+    toggleProfileFullscreenBarBtn.innerHTML = isProfileFullscreen ? '&#x2715; 全画面解除' : '&#x26F6; 全画面';
+  }
 }
 
 function getNativeFullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function requestNativeFullscreen(targetEl) {
+  const req = targetEl.requestFullscreen || targetEl.webkitRequestFullscreen;
+  if (req && getNativeFullscreenElement() !== targetEl) {
+    try {
+      const res = req.call(targetEl);
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } catch (_) {}
+  }
+}
+
+function exitNativeFullscreen() {
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit && getNativeFullscreenElement()) {
+    try {
+      const res = exit.call(document);
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } catch (_) {}
+  }
 }
 
 function setNotebookFullscreen(enable, useNativeApi = true) {
@@ -3924,23 +4872,10 @@ function setNotebookFullscreen(enable, useNativeApi = true) {
   updateFullscreenButtonUI();
 
   if (!useNativeApi) return;
-
   if (isNotebookFullscreen) {
-    const req = notebookOverlay.requestFullscreen || notebookOverlay.webkitRequestFullscreen;
-    if (req && !getNativeFullscreenElement()) {
-      try {
-        const res = req.call(notebookOverlay);
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch (_) {}
-    }
+    requestNativeFullscreen(notebookOverlay);
   } else {
-    const exit = document.exitFullscreen || document.webkitExitFullscreen;
-    if (exit && getNativeFullscreenElement()) {
-      try {
-        const res = exit.call(document);
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch (_) {}
-    }
+    exitNativeFullscreen();
   }
 }
 
@@ -3948,12 +4883,32 @@ function toggleNotebookFullscreen() {
   setNotebookFullscreen(!isNotebookFullscreen, true);
 }
 
+function setProfileFullscreen(enable, useNativeApi = true) {
+  isProfileFullscreen = Boolean(enable);
+  profileOverlay.classList.toggle('is-fullscreen', isProfileFullscreen);
+  updateFullscreenButtonUI();
+
+  if (!useNativeApi) return;
+  if (isProfileFullscreen) {
+    requestNativeFullscreen(profileOverlay);
+  } else {
+    exitNativeFullscreen();
+  }
+}
+
+function toggleProfileFullscreen() {
+  setProfileFullscreen(!isProfileFullscreen, true);
+}
+
 function handleNativeFullscreenChange() {
   const fsEl = getNativeFullscreenElement();
-  if (!fsEl && isNotebookFullscreen) {
-    setNotebookFullscreen(false, false);
+  if (!fsEl) {
+    if (isNotebookFullscreen) setNotebookFullscreen(false, false);
+    if (isProfileFullscreen) setProfileFullscreen(false, false);
   } else if (fsEl === notebookOverlay && !isNotebookFullscreen) {
     setNotebookFullscreen(true, false);
+  } else if (fsEl === profileOverlay && !isProfileFullscreen) {
+    setProfileFullscreen(true, false);
   }
 }
 
@@ -3974,9 +4929,10 @@ function closeAllOverlays() {
     closeCleanupTimer = null;
   }
 
-  if (isNotebookFullscreen || getNativeFullscreenElement()) {
-    setNotebookFullscreen(false, true);
-  }
+  if (isNotebookFullscreen) setNotebookFullscreen(false, true);
+  if (isProfileFullscreen) setProfileFullscreen(false, true);
+  if (getNativeFullscreenElement()) exitNativeFullscreen();
+  closeWorkPreviewWindow();
 
   const shouldIgniteRoomLight = (pendingLightSwitchOn && !hasViewedProfile);
   activeMode = 'desk';
@@ -4039,11 +4995,130 @@ flipGuideText.addEventListener('click', () => {
 if (toggleFullscreenBtn) {
   toggleFullscreenBtn.addEventListener('click', toggleNotebookFullscreen);
 }
+if (toggleProfileFullscreenBtn) {
+  toggleProfileFullscreenBtn.addEventListener('click', toggleProfileFullscreen);
+}
+if (toggleProfileFullscreenBarBtn) {
+  toggleProfileFullscreenBarBtn.addEventListener('click', toggleProfileFullscreen);
+}
 document.getElementById('closeNotebookBtn').addEventListener('click', closeAllOverlays);
 
 document.querySelectorAll('[data-close-overlay]').forEach(btn => {
   btn.addEventListener('click', closeAllOverlays);
 });
+
+function openWorkPreviewWindow(bookId, pageIdx, side = 'left') {
+  const nb = NOTEBOOKS[bookId];
+  if (!nb) return;
+  const safeIdx = Math.max(0, Math.min(nb.pages.length - 1, pageIdx | 0));
+  const rawPage = nb.pages[safeIdx];
+  if (!rawPage) return;
+
+  previewTargetBook = bookId;
+  previewTargetPage = safeIdx;
+
+  const isMovie = (nb.type === 'movie');
+  const item = isMovie
+    ? (side === 'right' ? (rawPage.rightVideo || rawPage.leftVideo) : (rawPage.leftVideo || rawPage))
+    : rawPage;
+  if (!item) return;
+
+  const accent = item.themeColor || rawPage.themeColor || nb.coverColor || '#0078d4';
+  workPreviewWindow.style.setProperty('--preview-accent', accent);
+  workPreviewTitlebar.textContent = `${nb.title} — ${item.title}`;
+
+  const tagsHTML = (item.tags || []).map(t => `<span class="win-subwindow-tag">${t}</span>`).join('');
+
+  if (isMovie) {
+    const ytId = extractYoutubeId(item.youtubeUrl);
+    const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
+    const thumbImg = `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${item.title}" loading="lazy" onerror="this.style.display='none'">`;
+    const metaItems = [];
+    if (item.publishDate) metaItems.push(`<span class="movie-meta-chip">公開日: ${item.publishDate}</span>`);
+    if (item.eventDate) metaItems.push(`<span class="movie-meta-chip">${item.eventDate}</span>`);
+    if (item.channel) metaItems.push(`<span class="movie-meta-chip">CH: ${item.channel}</span>`);
+    const metaStripHTML = metaItems.length ? `<div class="movie-meta-strip" style="margin-bottom:0">${metaItems.join('')}</div>` : '';
+
+    workPreviewBody.innerHTML = `
+      <span class="win-subwindow-cat">${item.categoryName || nb.title}</span>
+      <div class="win-subwindow-title">${item.title}</div>
+      <div class="win-subwindow-catch">${item.catch || ''}</div>
+      ${metaStripHTML}
+      <div class="movie-embed-16x9" data-yt-id="${ytId}" data-yt-title="${item.title}">
+        <button type="button" class="yt-facade-btn" aria-label="${item.title} をYouTubeで再生">
+          ${thumbImg}
+          <span class="yt-play-circle">
+            <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+          </span>
+        </button>
+      </div>
+      <div class="win-subwindow-tags">${tagsHTML}</div>
+      <div style="font-size:0.78rem; text-align:right;"><a href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="color:${accent}; font-weight:700; text-decoration:none;">YouTubeで開く &#8599;</a></div>
+    `;
+    bindYoutubeFacades(workPreviewBody);
+  } else {
+    const thumbHTML = item.mainImg
+      ? `<div class="win-subwindow-thumb">
+           <img src="${item.mainImg}" alt="${item.title}" loading="lazy"
+                onerror="this.outerHTML='<div class=\\'polaroid-fallback\\'><strong>${item.title}</strong><span>${item.categoryName || nb.title}</span></div>'">
+         </div>`
+      : '';
+
+    workPreviewBody.innerHTML = `
+      <span class="win-subwindow-cat">${item.categoryName || nb.title}</span>
+      <div class="win-subwindow-title">${item.title}</div>
+      <div class="win-subwindow-catch">${item.catch || ''}</div>
+      ${thumbHTML}
+      <div class="win-subwindow-tags">${tagsHTML}</div>
+      <div class="win-subwindow-desc">${item.desc || ''}</div>
+    `;
+  }
+
+  workPreviewBody.scrollTop = 0;
+  workPreviewBackdrop.classList.add('active');
+}
+
+function closeWorkPreviewWindow() {
+  if (!workPreviewBackdrop) return;
+  workPreviewBackdrop.classList.remove('active');
+  if (workPreviewBody) workPreviewBody.innerHTML = '';
+}
+
+document.querySelectorAll('[data-jump-book]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const bookId = btn.dataset.jumpBook;
+    const pageIdx = parseInt(btn.dataset.jumpPage || '0', 10) || 0;
+    const side = btn.dataset.jumpSide || 'left';
+    openWorkPreviewWindow(bookId, pageIdx, side);
+  });
+});
+
+if (closeWorkPreviewX) closeWorkPreviewX.addEventListener('click', closeWorkPreviewWindow);
+if (closeWorkPreviewBtn) closeWorkPreviewBtn.addEventListener('click', closeWorkPreviewWindow);
+if (workPreviewBackdrop) {
+  workPreviewBackdrop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target === workPreviewBackdrop) closeWorkPreviewWindow();
+  });
+}
+if (openWorkInBookBtn) {
+  openWorkInBookBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!previewTargetBook) return;
+    const targetBook = previewTargetBook;
+    const targetPage = previewTargetPage;
+    const shouldIgniteRoomLight = (pendingLightSwitchOn && !hasViewedProfile);
+    closeWorkPreviewWindow();
+    if (isProfileFullscreen) {
+      setProfileFullscreen(false, true);
+    }
+    if (shouldIgniteRoomLight) {
+      triggerRoomLightSwitchOn();
+    }
+    openTargetById(targetBook, targetPage);
+  });
+}
 
 [notebookOverlay, vrOverlay, profileOverlay].forEach(overlay => {
   overlay.addEventListener('click', (e) => {
@@ -4194,12 +5269,27 @@ mobilePanViewport.addEventListener('touchcancel', finishMobilePanGesture, { pass
 document.addEventListener('keydown', (e) => {
   if (activeMode === 'desk') return;
   if (e.key === 'Escape') {
+    if (workPreviewBackdrop && workPreviewBackdrop.classList.contains('active')) {
+      closeWorkPreviewWindow();
+      return;
+    }
     if (isNotebookFullscreen) {
       setNotebookFullscreen(false, true);
       return;
     }
+    if (isProfileFullscreen) {
+      setProfileFullscreen(false, true);
+      return;
+    }
     closeAllOverlays();
     return;
+  }
+  if (profileOverlay.classList.contains('active')) {
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleProfileFullscreen();
+      return;
+    }
   }
   if (currentNotebookKey && notebookOverlay.classList.contains('active')) {
     if (e.key === 'f' || e.key === 'F') {
