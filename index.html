@@ -1087,10 +1087,41 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   }
 
+  .win-left-stack,
   .win-right-stack {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    min-height: 0;
+  }
+
+  .profile-activity-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.81rem;
+    color: #334155;
+  }
+
+  .profile-activity-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .profile-activity-period {
+    font-weight: 800;
+    color: #0078d4;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    min-width: 118px;
+  }
+
+  .profile-activity-role {
+    font-weight: 700;
+    color: #0f172a;
   }
 
   .win-section-title {
@@ -1382,12 +1413,23 @@
     padding: 24px 28px;
   }
 
+  #profileOverlay.is-fullscreen .win-left-stack,
   #profileOverlay.is-fullscreen .win-right-stack {
     gap: 24px;
   }
 
+  #profileOverlay.is-fullscreen .win-left-stack > .win-panel,
   #profileOverlay.is-fullscreen .win-right-stack > .win-panel {
     flex: 1;
+  }
+
+  #profileOverlay.is-fullscreen .profile-activity-list {
+    font-size: clamp(0.94rem, 1.06vw, 1.1rem);
+    gap: 12px;
+  }
+
+  #profileOverlay.is-fullscreen .profile-activity-period {
+    min-width: 148px;
   }
 
   #profileOverlay.is-fullscreen .win-section-title {
@@ -2450,21 +2492,32 @@
       </div>
 
       <div class="win-content-grid">
-        <div class="win-panel">
-          <div class="win-section-title">About &amp; Tech Stack</div>
-          <p>
-            画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
-            また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
-          </p>
-          <div class="profile-skills">
-            <span class="profile-skill-pill">Unity / C#</span>
-            <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
-            <span class="profile-skill-pill">TouchDesigner</span>
-            <span class="profile-skill-pill">VIVE Tracker</span>
-            <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
-            <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
-            <span class="profile-skill-pill">Three.js / WebGL</span>
-            <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+        <div class="win-left-stack">
+          <div class="win-panel">
+            <div class="win-section-title">About &amp; Tech Stack</div>
+            <p>
+              画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
+              また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
+            </p>
+            <div class="profile-skills">
+              <span class="profile-skill-pill">Unity / C#</span>
+              <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
+              <span class="profile-skill-pill">TouchDesigner</span>
+              <span class="profile-skill-pill">VIVE Tracker</span>
+              <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
+              <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
+              <span class="profile-skill-pill">Three.js / WebGL</span>
+              <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+            </div>
+          </div>
+
+          <div class="win-panel">
+            <div class="win-section-title">学内活動・役職（ACTIVITY / ROLE）</div>
+            <ul class="profile-activity-list">
+              <li><span class="profile-activity-period">2024.04 – 2027.03</span><span class="profile-activity-role">VRプロジェクト 責任者</span></li>
+              <li><span class="profile-activity-period">2025.09 – 2027.03</span><span class="profile-activity-role">授業SA（スチューデント・アシスタント）</span></li>
+              <li><span class="profile-activity-period">2023.04 – 2027.03</span><span class="profile-activity-role">大学広報スタッフ</span></li>
+            </ul>
           </div>
         </div>
 
