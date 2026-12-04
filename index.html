@@ -28,6 +28,19 @@
     padding: 0;
   }
 
+  /* Screen-reader only text (keeps visual UI clean while preserving accessibility) */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   html, body {
     width: 100vw;
     height: 100vh;
@@ -135,16 +148,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 0 4px;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    background: rgba(18, 17, 26, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .notebook-badge-group {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
   }
 
   .notebook-title-pill {
@@ -152,28 +169,26 @@
     color: #fff;
     font-size: 0.82rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 6px 14px;
+    letter-spacing: 0.06em;
+    padding: 5px 12px;
     border-radius: 0;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
   }
 
   .page-dots {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: rgba(18, 17, 26, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 6px 12px;
+    padding: 4px 6px;
     border-radius: 0;
   }
 
   .page-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     border: none;
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.3);
     cursor: pointer;
     transition: transform 0.2s, background 0.2s;
   }
@@ -187,19 +202,27 @@
   .notebook-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .book-nav-btn,
+  .close-desk-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, color 0.18s ease;
   }
 
   .book-nav-btn {
-    background: rgba(20, 19, 28, 0.85);
+    background: rgba(255, 255, 255, 0.06);
     color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    padding: 7px 14px;
-    border-radius: 0;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .book-nav-btn:hover:not(:disabled) {
@@ -208,26 +231,31 @@
   }
 
   .book-nav-btn:disabled {
-    opacity: 0.35;
+    opacity: 0.28;
     cursor: not-allowed;
   }
 
   .close-desk-btn {
-    background: #ef4444;
+    background: rgba(239, 68, 68, 0.88);
     color: #fff;
-    border: none;
-    padding: 7px 15px;
-    border-radius: 0;
-    font-size: 0.82rem;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
-    transition: transform 0.18s ease, background 0.18s ease;
+    border: 1px solid rgba(239, 68, 68, 0.9);
   }
 
   .close-desk-btn:hover {
     background: #dc2626;
-    transform: translateY(-1px);
+  }
+
+  .book-nav-btn svg,
+  .close-desk-btn svg,
+  .mobile-pan-arrow svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    display: block;
   }
 
   /* Open Book Cover Frame */
@@ -362,30 +390,41 @@
     transform-style: preserve-3d;
     pointer-events: none;
     display: none;
+    will-change: transform;
   }
 
   .flip-sheet.flipping-next {
     display: block;
     left: 50%;
     transform-origin: left center;
-    animation: flipNext3D 0.6s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    animation: flipNext3D 0.56s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
   }
 
   .flip-sheet.flipping-prev {
     display: block;
     left: 0;
     transform-origin: right center;
-    animation: flipPrev3D 0.6s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    animation: flipPrev3D 0.56s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
   }
 
   @keyframes flipNext3D {
-    0%   { transform: rotateY(0deg); }
-    100% { transform: rotateY(-180deg); }
+    0%   { transform: translateZ(2px) rotateY(0deg); }
+    100% { transform: translateZ(2px) rotateY(-180deg); }
   }
 
   @keyframes flipPrev3D {
-    0%   { transform: rotateY(0deg); }
-    100% { transform: rotateY(180deg); }
+    0%   { transform: translateZ(2px) rotateY(0deg); }
+    100% { transform: translateZ(2px) rotateY(180deg); }
+  }
+
+  @keyframes flipFrontVis {
+    0%, 49.5% { opacity: 1; visibility: visible; }
+    50%, 100% { opacity: 0; visibility: hidden; }
+  }
+
+  @keyframes flipBackVis {
+    0%, 49.5% { opacity: 0; visibility: hidden; }
+    50%, 100% { opacity: 1; visibility: visible; }
   }
 
   .flip-face {
@@ -397,20 +436,29 @@
     box-shadow: 0 0 28px rgba(0, 0, 0, 0.22);
   }
 
-  .flip-sheet.flipping-next .flip-front {
-    border-radius: 0;
-  }
-  .flip-sheet.flipping-next .flip-back {
-    transform: rotateY(180deg);
-    border-radius: 0;
+  .flip-sheet .paper-desc-box,
+  .mobile-flip-sheet .paper-desc-box {
+    overflow: hidden !important;
+    -webkit-overflow-scrolling: auto !important;
   }
 
+  .flip-sheet.flipping-next .flip-front,
   .flip-sheet.flipping-prev .flip-front {
     border-radius: 0;
+    transform: rotateY(0deg) translateZ(1px);
+    animation: flipFrontVis 0.56s linear forwards;
   }
-  .flip-sheet.flipping-prev .flip-back {
-    transform: rotateY(-180deg);
+
+  .flip-sheet.flipping-next .flip-back {
+    transform: rotateY(180deg) translateZ(1px);
     border-radius: 0;
+    animation: flipBackVis 0.56s linear forwards;
+  }
+
+  .flip-sheet.flipping-prev .flip-back {
+    transform: rotateY(-180deg) translateZ(1px);
+    border-radius: 0;
+    animation: flipBackVis 0.56s linear forwards;
   }
 
   .dog-ear-guide {
@@ -425,17 +473,7 @@
   }
 
   .flip-guide-text {
-    background: rgba(38, 34, 30, 0.85);
-    color: #faf5eb;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 5px 11px;
-    border-radius: 0;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease;
+    display: none;
   }
 
   .flip-guide-text:hover {
@@ -526,7 +564,7 @@
   .polaroid-card {
     position: relative;
     background: #fff;
-    padding: 9px 9px 26px;
+    padding: 10px 10px 18px;
     border-radius: 0;
     box-shadow: 0 8px 20px rgba(45, 34, 22, 0.22);
     transform: rotate(-1.8deg);
@@ -805,18 +843,25 @@
   .movie-meta-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--paper-sub);
+  }
+
+  .movie-meta-sep {
+    opacity: 0.45;
   }
 
   .movie-meta-chip {
-    font-size: 0.82rem;
+    font-size: inherit;
     font-weight: 700;
-    color: var(--paper-ink);
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(90, 75, 58, 0.25);
-    border-left: 3px solid var(--theme-color);
-    padding: 4px 10px;
+    color: var(--paper-sub);
+    background: transparent;
+    border: none;
+    padding: 0;
     border-radius: 0;
   }
 
@@ -1817,7 +1862,7 @@
   }
 
   .mobile-pan-rig.pan-turn-pull {
-    animation: cameraTurnPullBack 0.72s cubic-bezier(0.45, 0.05, 0.35, 1);
+    animation: cameraTurnPullBack 0.64s cubic-bezier(0.45, 0.05, 0.35, 1);
   }
 
   .mobile-pan-track {
@@ -1831,7 +1876,7 @@
   }
 
   .mobile-pan-track.turn-panning {
-    transition: transform 0.72s cubic-bezier(0.55, 0.05, 0.35, 1);
+    transition: transform 0.64s cubic-bezier(0.645, 0.045, 0.355, 1);
   }
 
   .mobile-pan-track.dragging {
@@ -1847,30 +1892,31 @@
     z-index: 25;
     pointer-events: none;
     display: none;
+    will-change: transform;
   }
 
   .mobile-flip-sheet.turning-next {
     display: block;
     left: 100%;
     transform-origin: left center;
-    animation: mobileFlipNext3D 0.72s cubic-bezier(0.55, 0.05, 0.32, 1) forwards;
+    animation: mobileFlipNext3D 0.64s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
   }
 
   .mobile-flip-sheet.turning-prev {
     display: block;
     left: 0%;
     transform-origin: right center;
-    animation: mobileFlipPrev3D 0.72s cubic-bezier(0.55, 0.05, 0.32, 1) forwards;
+    animation: mobileFlipPrev3D 0.64s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
   }
 
   @keyframes mobileFlipNext3D {
-    0%   { transform: rotateY(0deg); }
-    100% { transform: rotateY(-180deg); }
+    0%   { transform: translateZ(3px) rotateY(0deg); }
+    100% { transform: translateZ(3px) rotateY(-180deg); }
   }
 
   @keyframes mobileFlipPrev3D {
-    0%   { transform: rotateY(0deg); }
-    100% { transform: rotateY(180deg); }
+    0%   { transform: translateZ(3px) rotateY(0deg); }
+    100% { transform: translateZ(3px) rotateY(180deg); }
   }
 
   .mobile-flip-face {
@@ -1879,14 +1925,23 @@
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     box-shadow: 0 12px 34px rgba(25, 18, 10, 0.36);
+    overflow: hidden;
+  }
+
+  .mobile-flip-sheet.turning-next .mobile-flip-front,
+  .mobile-flip-sheet.turning-prev .mobile-flip-front {
+    transform: rotateY(0deg) translateZ(1px);
+    animation: flipFrontVis 0.64s linear forwards;
   }
 
   .mobile-flip-sheet.turning-next .mobile-flip-back {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(1px);
+    animation: flipBackVis 0.64s linear forwards;
   }
 
   .mobile-flip-sheet.turning-prev .mobile-flip-back {
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) translateZ(1px);
+    animation: flipBackVis 0.64s linear forwards;
   }
 
   .mobile-flip-face::after {
@@ -1900,12 +1955,12 @@
 
   .mobile-flip-sheet.turning-next .mobile-flip-front::after,
   .mobile-flip-sheet.turning-prev .mobile-flip-front::after {
-    animation: flipFrontShade 0.72s ease forwards;
+    animation: flipFrontShade 0.64s ease forwards;
   }
 
   .mobile-flip-sheet.turning-next .mobile-flip-back::after,
   .mobile-flip-sheet.turning-prev .mobile-flip-back::after {
-    animation: flipBackShade 0.72s ease forwards;
+    animation: flipBackShade 0.64s ease forwards;
   }
 
   @keyframes flipFrontShade {
@@ -2031,73 +2086,84 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 8px;
-    padding: 6px 10px;
-    background: rgba(20, 19, 28, 0.86);
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: rgba(20, 19, 28, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 0;
     color: #f8fafc;
-    font-size: 0.74rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 800;
   }
 
   .mobile-pan-arrow {
-    background: rgba(255, 255, 255, 0.12);
+    width: 38px;
+    height: 32px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 0;
-    padding: 5px 12px;
-    font-size: 0.76rem;
-    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition: opacity 0.2s, background 0.2s;
   }
 
   .mobile-pan-arrow:disabled {
-    opacity: 0.3;
+    opacity: 0.26;
     cursor: not-allowed;
   }
 
   .mobile-pan-status {
     color: #e2e8f0;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
     text-align: center;
     flex: 1;
   }
 
   @media (max-width: 860px), (orientation: portrait) and (max-width: 1024px) {
     .overlay-backdrop {
-      padding: 10px;
+      padding: 4px;
     }
     .notebook-shell {
-      height: 92vh;
-      height: 92dvh;
-      width: 96vw;
+      height: 96vh;
+      height: 96dvh;
+      width: 98vw;
     }
     .notebook-topbar {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      padding: 5px 6px;
     }
     .notebook-badge-group {
-      width: 100%;
-      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      gap: 6px;
+      justify-content: flex-start;
     }
     .notebook-title-pill {
-      font-size: 0.75rem;
-      padding: 5px 10px;
+      font-size: 0.74rem;
+      padding: 4px 8px;
+    }
+    .page-dots {
+      gap: 4px;
+      padding: 2px 4px;
     }
     .notebook-actions {
-      width: 100%;
-      justify-content: flex-end;
+      gap: 5px;
+    }
+    .book-nav-btn,
+    .close-desk-btn {
+      width: 32px;
+      height: 32px;
     }
     #prevPageBtn,
     #nextPageBtn {
       display: none;
-    }
-    .close-desk-btn {
-      padding: 6px 14px;
-      font-size: 0.76rem;
     }
     .book-cover {
       padding: 8px;
@@ -2233,8 +2299,9 @@
 
   #notebookOverlay.is-fullscreen .book-nav-btn,
   #notebookOverlay.is-fullscreen .close-desk-btn {
-    font-size: 0.9rem;
-    padding: 8px 18px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
 
   #notebookOverlay.is-fullscreen .book-cover {
@@ -2318,7 +2385,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 14px 14px 42px;
+    padding: 14px 14px 22px;
     transform: rotate(-0.9deg);
   }
 
@@ -2437,13 +2504,25 @@
     <div class="notebook-topbar">
       <div class="notebook-badge-group">
         <span class="notebook-title-pill" id="nbHeaderTitle">メディアアート</span>
-        <div class="page-dots" id="nbPageDots"></div>
+        <div class="page-dots" id="nbPageDots" role="tablist" aria-label="ページ選択"></div>
       </div>
       <div class="notebook-actions">
-        <button class="book-nav-btn" id="prevPageBtn" type="button">&larr; 前のページ</button>
-        <button class="book-nav-btn" id="nextPageBtn" type="button">次のページ &rarr;</button>
-        <button class="book-nav-btn notebook-fullscreen-btn" id="toggleFullscreenBtn" type="button" aria-pressed="false" title="全画面表示を切り替え (F)">&#x26F6; 全画面</button>
-        <button class="close-desk-btn" id="closeNotebookBtn" type="button">&times; 机に戻る</button>
+        <button class="book-nav-btn" id="prevPageBtn" type="button" title="前のページへ" aria-label="前のページへ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span class="sr-only">前のページへ</span>
+        </button>
+        <button class="book-nav-btn" id="nextPageBtn" type="button" title="次のページへ" aria-label="次のページへ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <span class="sr-only">次のページへ</span>
+        </button>
+        <button class="book-nav-btn notebook-fullscreen-btn" id="toggleFullscreenBtn" type="button" aria-pressed="false" title="全画面表示 (F)" aria-label="全画面表示を切り替え">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+          <span class="sr-only">全画面表示</span>
+        </button>
+        <button class="close-desk-btn" id="closeNotebookBtn" type="button" title="机に戻る (Esc)" aria-label="本を閉じて机に戻る">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <span class="sr-only">机に戻る</span>
+        </button>
       </div>
     </div>
 
@@ -2492,11 +2571,17 @@
       </div>
     </div>
 
-    <!-- Mobile Bottom Camera-Pan / Turn Control Bar -->
+    <!-- Mobile Bottom Camera-Pan / Turn Control Bar (Compact Icon Edition) -->
     <div class="mobile-pan-bar" id="mobilePanBar">
-      <button class="mobile-pan-arrow" id="mobilePrevBtn" type="button">&larr; 前をめくる</button>
-      <span class="mobile-pan-status" id="mobilePanStatus">左ページ（写真・概要） 1/5</span>
-      <button class="mobile-pan-arrow" id="mobileNextBtn" type="button">右ページ &rarr;</button>
+      <button class="mobile-pan-arrow" id="mobilePrevBtn" type="button" aria-label="前のページへ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="sr-only">前のページへ</span>
+      </button>
+      <span class="mobile-pan-status" id="mobilePanStatus" aria-live="polite">01 / 06</span>
+      <button class="mobile-pan-arrow" id="mobileNextBtn" type="button" aria-label="次のページへ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="sr-only">次のページへ</span>
+      </button>
     </div>
   </div>
 </div>
@@ -2509,43 +2594,31 @@
     <div class="win-titlebar">
       <div class="win-title-left">
         <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>VR PORTFOLIO SPACE</span>
+        <span>VR SPACE</span>
       </div>
       <div class="win-controls">
-        <button class="win-ctrl-btn" type="button" data-close-overlay title="最小化（机に戻る）" aria-label="最小化">&#x2015;</button>
-        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="閉じる" aria-label="閉じる">&#x2715;</button>
+        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="机に戻る (Esc)" aria-label="VR空間案内を閉じて机に戻る">&#x2715;</button>
       </div>
     </div>
 
     <div class="vr-window-body">
       <div class="vr-info-panel">
-        <span class="vr-badge">VR SPACE / COMPARISON EXPERIMENT</span>
-        <h2>VRポートフォリオ空間へ移動</h2>
+        <h2>VRポートフォリオ空間</h2>
         <p>
-          現在閲覧している「Web 3Dデスク型ポートフォリオ」との比較体験用として、Meta Quest / WebXR 等で体験できる <strong>VRポートフォリオ空間</strong> を制作しています。<br>
-          別タブからVR空間へアクセスし、空間内での作品鑑賞を体験したあと、卒業研究アンケートへのご協力をお願いいたします。
+          Web 3Dデスク版との比較体験用VR空間です。<br>
+          体験後、卒業研究アンケートへのご協力をお願いします。
         </p>
       </div>
 
       <div class="vr-cta-stack">
         <!-- ★VRポートフォリオ空間のURLを公開先URLに差し替えてください -->
-        <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer">
-          VRポートフォリオ空間を開く（別タブ） &#8599;
+        <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer" aria-label="VRポートフォリオ空間を別タブで開く">
+          VR空間を開く &#8599;
         </a>
         <!-- ★卒業研究アンケート（Googleフォーム等）のURLに差し替えてください -->
-        <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer">
-          卒業研究 比較評価アンケートへ回答する &#8599;
+        <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer" aria-label="卒業研究の比較評価アンケートを別タブで開く">
+          アンケートへ回答 &#8599;
         </a>
-      </div>
-    </div>
-
-    <div class="win-footer-bar">
-      <div class="win-footer-status">
-        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>VR Space — Comparison Experiment</span>
-      </div>
-      <div class="win-footer-actions">
-        <button class="win-action-btn win-return-btn" data-close-overlay type="button">&larr; 机に戻る</button>
       </div>
     </div>
   </div>
@@ -2554,17 +2627,16 @@
 <!-- =========================================================================
      OVERLAY 3: PROFILE / CONTACT WINDOWS PC WINDOW MODAL
 ========================================================================= -->
-<div class="overlay-backdrop" id="profileOverlay" role="dialog" aria-modal="true" aria-label="プロフィールと技術スタック">
+<div class="overlay-backdrop" id="profileOverlay" role="dialog" aria-modal="true" aria-label="プロフィールと経歴">
   <div class="desk-card-modal profile-modal-card">
     <div class="win-titlebar">
       <div class="win-title-left">
         <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>PROFILE / CONTACT</span>
+        <span>PROFILE</span>
       </div>
       <div class="win-controls">
-        <button class="win-ctrl-btn" type="button" data-close-overlay title="最小化（机に戻る）" aria-label="最小化">&#x2015;</button>
-        <button class="win-ctrl-btn" id="toggleProfileFullscreenBtn" type="button" aria-pressed="false" title="全画面表示を切り替え (F)" aria-label="全画面表示">&#x25A1;</button>
-        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="閉じる" aria-label="閉じる">&#x2715;</button>
+        <button class="win-ctrl-btn" id="toggleProfileFullscreenBtn" type="button" aria-pressed="false" title="全画面表示 (F)" aria-label="プロフィール画面の全画面表示を切り替え">&#x25A1;</button>
+        <button class="win-ctrl-btn win-close" type="button" data-close-overlay title="机に戻る (Esc)" aria-label="プロフィール画面を閉じて机に戻る">&#x2715;</button>
       </div>
     </div>
 
@@ -2586,25 +2658,25 @@
       <div class="win-content-grid">
         <div class="win-left-stack">
           <div class="win-panel">
-            <div class="win-section-title">About &amp; Tech Stack</div>
+            <div class="win-section-title">ABOUT<span class="sr-only">（制作テーマと技術スタック）</span></div>
             <p>
               画面の中だけで完結する表現にとどまらず、「現実の空間に人が入り込み、身体や声・モノを通じて直感的に作用できる体験」をテーマにメディアアート・xRコンテンツを制作しています。<br>
               また、イベント記録映像やライブのマルチカメラ編集、ミュージックビデオ制作など、音とリズムに寄り添った映像編集にも取り組んでいます。
             </p>
-            <div class="profile-skills">
+            <div class="profile-skills" aria-label="技術スタック">
               <span class="profile-skill-pill">Unity / C#</span>
-              <span class="profile-skill-pill">Meta Quest 3 (MR / Passthrough)</span>
+              <span class="profile-skill-pill">Meta Quest 3</span>
               <span class="profile-skill-pill">TouchDesigner</span>
               <span class="profile-skill-pill">VIVE Tracker</span>
-              <span class="profile-skill-pill">Polid Screen (透明スクリーン)</span>
-              <span class="profile-skill-pill">画像認識 / QRトラッキング</span>
+              <span class="profile-skill-pill">Polid Screen</span>
+              <span class="profile-skill-pill">画像認識 / QR</span>
               <span class="profile-skill-pill">Three.js / WebGL</span>
-              <span class="profile-skill-pill">動画編集・マルチカメラ・MV制作</span>
+              <span class="profile-skill-pill">動画編集 / 映像卓</span>
             </div>
           </div>
 
           <div class="win-panel">
-            <div class="win-section-title">学内活動・役職（ACTIVITY / ROLE）</div>
+            <div class="win-section-title">ROLE<span class="sr-only">（学内活動・役職）</span></div>
             <ul class="profile-activity-list">
               <li><span class="profile-activity-period">2024.04 –</span><span class="profile-activity-role">VRプロジェクト 責任者</span></li>
               <li><span class="profile-activity-period">2025.09 –</span><span class="profile-activity-role">授業SA（スチューデント・アシスタント）</span></li>
@@ -2615,7 +2687,7 @@
 
         <div class="win-right-stack">
           <div class="win-panel profile-history-panel">
-            <div class="win-section-title">展示・イベント実績（EXHIBITION / EVENT）</div>
+            <div class="win-section-title">EXHIBITION<span class="sr-only">（展示・イベント実績）</span></div>
             <div class="profile-history-groups">
               <div>
                 <div class="profile-history-year">2026</div>
@@ -2664,22 +2736,11 @@
           </div>
 
           <div class="profile-contact-box">
-            <div class="win-section-title" style="margin-bottom:8px; padding-bottom:6px;">Contact</div>
-            <div>Email: <a href="mailto:mai2005020122@gmail.com">mai2005020122@gmail.com</a></div>
-            <div>Portfolio: Spatial &amp; xR / Video Production Works (2024–2026)</div>
+            <div class="win-section-title" style="margin-bottom:8px; padding-bottom:6px;">CONTACT<span class="sr-only">（お問い合わせ）</span></div>
+            <div><a href="mailto:mai2005020122@gmail.com" aria-label="メールアドレス mai2005020122@gmail.com">mai2005020122@gmail.com</a></div>
+            <div>Spatial &amp; xR / Video Production Works (2024–2026)</div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="win-footer-bar">
-      <div class="win-footer-status">
-        <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>白石 舞 — Profile Window</span>
-      </div>
-      <div class="win-footer-actions">
-        <button class="win-action-btn" id="toggleProfileFullscreenBarBtn" type="button" aria-pressed="false">&#x26F6; 全画面</button>
-        <button class="win-action-btn win-return-btn" data-close-overlay type="button">&larr; 机に戻る</button>
       </div>
     </div>
   </div>
@@ -2690,16 +2751,15 @@
       <div class="win-titlebar">
         <div class="win-title-left">
           <span class="win-logo-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-          <span id="workPreviewTitlebar">作品プレビュー</span>
+          <span id="workPreviewTitlebar">PREVIEW</span>
         </div>
         <div class="win-controls">
-          <button class="win-ctrl-btn win-close" id="closeWorkPreviewX" type="button" title="閉じる" aria-label="閉じる">&#x2715;</button>
+          <button class="win-ctrl-btn win-close" id="closeWorkPreviewX" type="button" title="閉じる (Esc)" aria-label="作品プレビューを閉じる">&#x2715;</button>
         </div>
       </div>
       <div class="win-subwindow-body" id="workPreviewBody"></div>
       <div class="win-subwindow-footer">
-        <button class="win-action-btn" id="closeWorkPreviewBtn" type="button">閉じる</button>
-        <button class="win-action-btn win-open-book-btn" id="openWorkInBookBtn" type="button">本で詳しく見る &rarr;</button>
+        <button class="win-action-btn win-open-book-btn" id="openWorkInBookBtn" type="button" aria-label="この作品の本ページを詳しく開く">本で開く &#8599;</button>
       </div>
     </div>
   </div>
@@ -3131,29 +3191,102 @@ scene.fog = new THREE.Fog(0x090b10, 14, 38);
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
 const DEFAULT_CAM_POS = new THREE.Vector3(0.3, 4.35, 6.25);
 const DEFAULT_LOOK_AT = new THREE.Vector3(0.3, 0.62, 0.22);
+let laptopRootRef = null;
+
+function applyResponsiveDeskLayout(isPortrait) {
+  if (!laptopRootRef || typeof interactiveObjects === 'undefined') return;
+  const profileItem = interactiveObjects.find(o => o.id === 'profile');
+  const vrItem = interactiveObjects.find(o => o.id === 'vr');
+
+  if (isPortrait) {
+    laptopRootRef.position.set(0, 0, -0.55);
+    if (typeof laptopScreenLight !== 'undefined') laptopScreenLight.position.set(0, 1.48, -1.25);
+    if (typeof laptopDeskBounceLight !== 'undefined') laptopDeskBounceLight.position.set(0, 0.85, -0.15);
+    if (profileItem) {
+      profileItem.camPos.set(0, 2.05, 2.35);
+      profileItem.camLook.set(0, 1.55, -2.05);
+    }
+    const pBooks = {
+      media: { x: -1.48, y: 0.14, z: 0.42 },
+      mr:    { x:  0.00, y: 0.49, z: 0.66 },
+      movie: { x:  1.48, y: 0.15, z: 0.34 }
+    };
+    ['media', 'mr', 'movie'].forEach(id => {
+      const b = interactiveObjects.find(o => o.id === id);
+      if (b) {
+        const p = pBooks[id];
+        b.basePos.set(p.x, p.y, p.z);
+        b.group.position.copy(b.basePos);
+        b.camPos.set(p.x * 0.65, 2.55, p.z + 2.15);
+        b.camLook.set(p.x, p.y + 0.2, p.z);
+      }
+    });
+    if (vrItem) {
+      vrItem.basePos.set(0, 0, 2.72);
+      vrItem.baseRot.set(0, -0.16, 0);
+      vrItem.group.position.copy(vrItem.basePos);
+      vrItem.group.rotation.copy(vrItem.baseRot);
+      vrItem.camPos.set(0, 1.9, 5.05);
+      vrItem.camLook.set(0, 0.45, 2.72);
+    }
+  } else {
+    laptopRootRef.position.set(-0.32, 0, 0.35);
+    if (typeof laptopScreenLight !== 'undefined') laptopScreenLight.position.set(-0.32, 1.48, -0.35);
+    if (typeof laptopDeskBounceLight !== 'undefined') laptopDeskBounceLight.position.set(-0.32, 0.85, 0.72);
+    if (profileItem) {
+      profileItem.camPos.set(-0.32, 2.05, 3.1);
+      profileItem.camLook.set(-0.32, 1.55, -1.15);
+    }
+    if (typeof BOOK_CONFIGS !== 'undefined') {
+      BOOK_CONFIGS.forEach(cfg => {
+        const b = interactiveObjects.find(o => o.id === cfg.id);
+        if (b) {
+          b.basePos.set(cfg.x, cfg.y, cfg.z);
+          b.group.position.copy(b.basePos);
+          b.camPos.set(cfg.x * 0.78, 2.45, cfg.z + 2.05);
+          b.camLook.set(cfg.x, cfg.y + 0.2, cfg.z);
+        }
+      });
+    }
+    if (vrItem) {
+      vrItem.basePos.set(3.02, 0, -0.82);
+      vrItem.baseRot.set(0, -0.48, 0);
+      vrItem.group.position.copy(vrItem.basePos);
+      vrItem.group.rotation.copy(vrItem.baseRot);
+      vrItem.camPos.set(2.2, 1.85, 1.45);
+      vrItem.camLook.set(3.02, 0.48, -0.82);
+    }
+  }
+  if (typeof renderer !== 'undefined' && renderer.shadowMap) {
+    renderer.shadowMap.needsUpdate = true;
+  }
+}
 
 function updateResponsiveCamera(snapImmediate = false) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const aspect = w / Math.max(h, 1);
+  const isPortrait = aspect < 0.85;
+
+  applyResponsiveDeskLayout(isPortrait);
 
   let fov = 38;
   let camPos;
   let lookAt;
 
-  if (aspect < 1.0) {
-    fov = Math.min(58, 44 + (1.0 - aspect) * 24);
+  if (isPortrait) {
+    fov = 46;
     const vFovRad = THREE.MathUtils.degToRad(fov);
-    const targetHalfWidth = 3.72;
-    const dist = Math.min(14.8, Math.max(8.2, targetHalfWidth / (Math.tan(vFovRad / 2) * Math.max(aspect, 0.42))));
-    const viewDir = new THREE.Vector3(0, 0.64, 0.77).normalize();
-    lookAt = new THREE.Vector3(0.28, 0.56, 0.25);
+    const targetHalfWidth = 2.38;
+    const dist = Math.min(13.0, Math.max(6.8, targetHalfWidth / (Math.tan(vFovRad / 2) * Math.max(aspect, 0.39))));
+    const viewDir = new THREE.Vector3(0, 0.72, 0.69).normalize();
+    lookAt = new THREE.Vector3(0, 0.42, 0.78);
     camPos = lookAt.clone().addScaledVector(viewDir, dist);
   } else if (aspect < 1.38) {
     fov = 40;
     const vFovRad = THREE.MathUtils.degToRad(fov);
-    const targetHalfWidth = 3.9;
-    const dist = Math.max(7.1, targetHalfWidth / (Math.tan(vFovRad / 2) * aspect));
+    const targetHalfWidth = 3.75;
+    const dist = Math.max(6.8, targetHalfWidth / (Math.tan(vFovRad / 2) * aspect));
     const viewDir = new THREE.Vector3(0, 3.75, 6.0).normalize();
     lookAt = new THREE.Vector3(0.3, 0.62, 0.22);
     camPos = lookAt.clone().addScaledVector(viewDir, dist);
@@ -3471,22 +3604,26 @@ function createBookLabelStickerTexture(title, subtitle, accentHex, badgeText) {
   ctx.lineWidth = 10;
   ctx.strokeRect(12, 12, 488, 336);
 
+  const parts = String(badgeText || '').split('/').map(s => s.trim());
+  const numStr = parts[0] || '';
+  const countStr = parts[1] || '';
+
   ctx.fillStyle = accentHex;
-  ctx.fillRect(36, 48, 198, 44);
+  ctx.fillRect(36, 48, 68, 44);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px sans-serif';
-  ctx.fillText(badgeText, 52, 78);
+  ctx.font = '800 24px sans-serif';
+  ctx.fillText(numStr, 54, 78);
 
   ctx.fillStyle = '#1e1b18';
-  ctx.font = '900 58px "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif';
-  ctx.fillText(title, 36, 198, 440);
-
-  ctx.fillStyle = '#575049';
-  ctx.font = 'bold 26px "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif';
-  ctx.fillText(subtitle, 36, 260, 440);
+  ctx.font = '900 60px "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif';
+  ctx.fillText(title, 36, 206, 440);
 
   ctx.fillStyle = accentHex;
-  ctx.fillRect(36, 302, 440, 4);
+  ctx.fillRect(36, 244, 440, 4);
+
+  ctx.fillStyle = '#6b6258';
+  ctx.font = '700 24px sans-serif';
+  ctx.fillText(countStr, 36, 292, 440);
 
   const tex = new THREE.CanvasTexture(c);
   tex.encoding = THREE.sRGBEncoding;
@@ -3619,6 +3756,7 @@ function buildLaptop3D() {
 
   laptopRoot.add(lidGroup);
   laptopRoot.position.set(-0.32, 0, 0.35);
+  laptopRootRef = laptopRoot;
   scene.add(laptopRoot);
 
   registerInteractive({
@@ -3949,6 +4087,7 @@ function buildVRHeadset3D() {
   }
 }
 buildVRHeadset3D();
+updateResponsiveCamera(true);
 
 // --- Fixed Camera State, Proximity Reaction & Idle Poko-Poko Interaction ---
 const raycaster = new THREE.Raycaster();
@@ -4393,6 +4532,43 @@ function extractYoutubeId(urlOrId) {
   return s;
 }
 
+const imageStatusCache = new Map();
+
+function preloadImageTracked(url) {
+  if (!url || imageStatusCache.has(url)) return;
+  imageStatusCache.set(url, 'loading');
+  const img = new Image();
+  img.onload = () => imageStatusCache.set(url, 'ok');
+  img.onerror = () => imageStatusCache.set(url, 'error');
+  img.src = url;
+}
+
+function preloadNotebookMedia(nb) {
+  if (!nb || !nb.pages) return;
+  nb.pages.forEach(p => {
+    if (nb.type === 'movie') {
+      [p.leftVideo, p.rightVideo].forEach(v => {
+        if (!v || !v.youtubeUrl) return;
+        const id = extractYoutubeId(v.youtubeUrl);
+        if (id && !/^DUMMY_/i.test(id)) {
+          preloadImageTracked(`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`);
+        }
+      });
+    } else {
+      if (p.mainImg) preloadImageTracked(p.mainImg);
+      if (p.subImg) preloadImageTracked(p.subImg);
+    }
+  });
+}
+Object.values(NOTEBOOKS).forEach(preloadNotebookMedia);
+
+function formatShortCategory(fullCategory) {
+  if (!fullCategory) return '';
+  const parts = fullCategory.split('/');
+  const tail = parts.length > 1 ? parts.slice(1).join('/').trim() : fullCategory.trim();
+  return tail.replace(/\s*\(\d+\/\d+\)\s*$/, '');
+}
+
 function buildMovieCardHTML(video) {
   if (!video) return '';
   const tagsHTML = (video.tags || []).map(t => `<span class="scrap-tag">${t}</span>`).join('');
@@ -4400,32 +4576,39 @@ function buildMovieCardHTML(video) {
   const isDummy = /^DUMMY_/i.test(ytId);
   const thumbImg = isDummy
     ? ''
-    : `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${video.title}" loading="lazy" onerror="this.style.display='none'">`;
+    : `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${video.title} の動画サムネイル" decoding="sync" onerror="this.style.display='none'">`;
 
   const metaItems = [];
-  if (video.publishDate) metaItems.push(`<span class="movie-meta-chip">公開日: ${video.publishDate}</span>`);
-  if (video.eventDate) metaItems.push(`<span class="movie-meta-chip">${video.eventDate}</span>`);
-  if (video.channel) metaItems.push(`<span class="movie-meta-chip">CH: ${video.channel}</span>`);
-  const metaStripHTML = metaItems.length ? `<div class="movie-meta-strip">${metaItems.join('')}</div>` : '';
+  if (video.eventDate) {
+    const cleanDate = video.eventDate.replace(/\s*(開催|収録)\s*$/, '');
+    metaItems.push(`<span class="movie-meta-chip"><span class="sr-only">実施日 </span>${cleanDate}</span>`);
+  }
+  if (video.channel) {
+    metaItems.push(`<span class="movie-meta-chip"><span class="sr-only">チャンネル </span>${video.channel}</span>`);
+  }
+  const metaStripHTML = metaItems.length
+    ? `<div class="movie-meta-strip">${metaItems.join('<span class="movie-meta-sep" aria-hidden="true">/</span>')}</div>`
+    : '';
   const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
+  const shortCat = formatShortCategory(video.categoryName);
 
   return `
-    <span class="sticky-cat">${video.categoryName}</span>
+    <span class="sticky-cat" aria-label="カテゴリー: ${video.categoryName}">${shortCat}</span>
     <h2 class="work-hand-title">${video.title}</h2>
     <p class="work-catch-note">${video.catch}</p>
     ${metaStripHTML}
-    <div class="scrap-tags">${tagsHTML}</div>
+    <div class="scrap-tags" aria-label="タグ">${tagsHTML}</div>
     <div class="movie-polaroid">
-      <span class="masking-tape"></span>
+      <span class="masking-tape" aria-hidden="true"></span>
       <div class="movie-embed-16x9" data-yt-id="${ytId}" data-yt-title="${video.title}">
-        <button type="button" class="yt-facade-btn" aria-label="${video.title} をYouTubeで再生">
+        <button type="button" class="yt-facade-btn" aria-label="${video.title} をYouTubeで再生（公開日 ${video.publishDate || ''}）">
           ${thumbImg}
-          <span class="yt-play-circle">
+          <span class="yt-play-circle" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
           </span>
         </button>
       </div>
-      <div class="polaroid-caption">YouTube — ${video.publishDate || ''}<a href="${watchUrl}" target="_blank" rel="noopener noreferrer">YouTubeで開く &#8599;</a></div>
+      <div class="polaroid-caption"><a href="${watchUrl}" target="_blank" rel="noopener noreferrer" aria-label="${video.title} をYouTubeで開く">YouTube &#8599;</a></div>
     </div>
   `;
 }
@@ -4439,55 +4622,69 @@ function buildPageMarkup(notebook, page) {
   }
 
   const tagsHTML = page.tags.map(t => `<span class="scrap-tag">${t}</span>`).join('');
+  const shortCat = formatShortCategory(page.categoryName);
+  const mainKnownErr = imageStatusCache.get(page.mainImg) === 'error';
+  const subStatus = imageStatusCache.get(page.subImg);
+  const showSubImmediately = (subStatus === 'ok');
+  const skipSub = (!page.subImg || subStatus === 'error');
+
+  const mainInnerHTML = mainKnownErr
+    ? `<div class="polaroid-fallback" role="img" aria-label="${page.title} のメイン写真"><strong>${page.title}</strong></div>`
+    : `<img src="${page.mainImg}" alt="${page.title} のメインビジュアル写真" decoding="sync"
+            onload="imageStatusCache.set('${page.mainImg}','ok')"
+            onerror="imageStatusCache.set('${page.mainImg}','error'); this.outerHTML='<div class=\\'polaroid-fallback\\' role=\\'img\\' aria-label=\\'${page.title} のメイン写真\\'><strong>${page.title}</strong></div>'">`;
+
+  const subCardHTML = skipSub
+    ? ''
+    : `<div class="polaroid-card sub-photo"${showSubImmediately ? '' : ' style="display:none"'}>
+          <span class="masking-tape" aria-hidden="true"></span>
+          <div class="polaroid-img-wrap">
+            <img src="${page.subImg}" alt="${page.title} のディテール写真" decoding="sync"
+                 onload="imageStatusCache.set('${page.subImg}','ok'); const card=this.closest('.sub-photo'); if(card){ card.style.display=''; if(card.parentElement) card.parentElement.classList.add('has-two'); }"
+                 onerror="imageStatusCache.set('${page.subImg}','error'); const card=this.closest('.sub-photo'); if(card){ const stack=card.parentElement; card.remove(); if(stack) stack.classList.remove('has-two'); }">
+          </div>
+        </div>`;
+
   const leftHTML = `
-      <span class="sticky-cat">${page.categoryName}</span>
+      <span class="sticky-cat" aria-label="カテゴリー: ${page.categoryName}">${shortCat}</span>
       <h2 class="work-hand-title">${page.title}</h2>
       <p class="work-catch-note">${page.catch}</p>
-      <div class="scrap-tags">${tagsHTML}</div>
-      <div class="polaroid-stack has-two">
+      <div class="scrap-tags" aria-label="タグ">${tagsHTML}</div>
+      <div class="polaroid-stack${showSubImmediately ? ' has-two' : ''}">
         <div class="polaroid-card main-photo">
-          <span class="masking-tape"></span>
+          <span class="masking-tape" aria-hidden="true"></span>
           <div class="polaroid-img-wrap">
-            <img src="${page.mainImg}" alt="${page.title} メイン" loading="lazy"
-                 onerror="this.outerHTML='<div class=\\'polaroid-fallback\\'><strong>${page.title}</strong><span>${page.mainImg}</span></div>'">
+            ${mainInnerHTML}
           </div>
-          <div class="polaroid-caption">MAIN VIEW — ${page.mainImg}</div>
         </div>
-        <div class="polaroid-card sub-photo">
-          <span class="masking-tape"></span>
-          <div class="polaroid-img-wrap">
-            <img src="${page.subImg}" alt="${page.title} サブ" loading="lazy"
-                 onerror="const card=this.closest('.sub-photo'); const stack=card.parentElement; card.remove(); if(stack) stack.classList.remove('has-two');">
-          </div>
-          <div class="polaroid-caption">DETAIL — ${page.subImg}</div>
-        </div>
+        ${subCardHTML}
       </div>
     `;
 
   const rightHTML = `
-    <span class="paper-section-label">3-Step Flow / 体験・制作の流れ</span>
-    <div class="step-flow-list">
+    <h3 class="sr-only">体験・制作の3ステップ</h3>
+    <div class="step-flow-list" aria-label="体験・制作の流れ">
       <div class="step-note">
-        <span class="step-num">STEP 01</span>
+        <span class="step-num" aria-label="ステップ1">01</span>
         <div class="step-txt">${page.step1}</div>
       </div>
       <div class="step-note">
-        <span class="step-num">STEP 02</span>
+        <span class="step-num" aria-label="ステップ2">02</span>
         <div class="step-txt">${page.step2}</div>
       </div>
       <div class="step-note">
-        <span class="step-num">STEP 03</span>
+        <span class="step-num" aria-label="ステップ3">03</span>
         <div class="step-txt">${page.step3}</div>
       </div>
     </div>
 
-    <span class="paper-section-label">Mechanism Diagram / 仕組みアニメーション図解</span>
-    <div class="svg-blueprint-box">
+    <h3 class="sr-only">仕組みの図解アニメーション</h3>
+    <div class="svg-blueprint-box" role="img" aria-label="${page.title} の仕組み図解：${page.step1}、${page.step2}、${page.step3}">
       ${page.svg}
     </div>
 
-    <span class="paper-section-label">Creator's Note / 作品解説</span>
-    <div class="paper-desc-box">${page.desc}</div>
+    <h3 class="sr-only">作品解説</h3>
+    <div class="paper-desc-box" aria-label="作品解説">${page.desc}</div>
   `;
 
   return { leftHTML, rightHTML };
@@ -4562,26 +4759,26 @@ function buildMobileLeafInner(nb, workIdx, side) {
   const pageNumR = String(workIdx * 2 + 2).padStart(2, '0');
 
   if (side === 0) {
-    const rightHint = nb.type === 'movie' ? '右ページ（次の動画）へ &rarr;' : '右ページ（図解・解説）へ &rarr;';
+    const rightSr = nb.type === 'movie' ? '右ページ（次の動画）へ' : '右ページ（図解・解説）へ';
     return `
       <div class="mobile-leaf-content">${leftHTML}</div>
       <div class="mobile-leaf-footer">
-        <span>P.${pageNumL} — ${nb.title}</span>
-        <span class="mobile-leaf-hint">${rightHint}</span>
+        <span>${pageNumL}</span>
+        <span class="mobile-leaf-hint" aria-label="${rightSr}">&rsaquo;<span class="sr-only">${rightSr}</span></span>
       </div>
       ${createMobileSpineMarkup()}
     `;
   } else {
     const hasNext = workIdx < totalWorks - 1;
-    const nextHint = nb.type === 'movie' ? 'めくって次の見開きへ &rarr;' : 'めくって次の作品へ &rarr;';
+    const nextSr = nb.type === 'movie' ? '次の見開きへめくる' : '次の作品へめくる';
     return `
       ${createMobileSpineMarkup()}
       <div class="mobile-leaf-content">${rightHTML}</div>
       <div class="mobile-leaf-footer">
-        <span>&larr; 左ページへ</span>
-        <span class="mobile-leaf-hint">${hasNext ? nextHint : 'P.' + pageNumR + ' (最終ページ)'}</span>
+        <span aria-label="左ページへ戻る">&lsaquo;<span class="sr-only">左ページへ戻る</span></span>
+        <span class="mobile-leaf-hint">${pageNumR}${hasNext ? `<span class="sr-only">（${nextSr}）</span>` : '<span class="sr-only">（最終ページ）</span>'}</span>
       </div>
-      ${hasNext ? '<button class="mobile-page-dogear" type="button" aria-label="ページをめくって次へ"></button>' : ''}
+      ${hasNext ? `<button class="mobile-page-dogear" type="button" aria-label="${nextSr}"></button>` : ''}
     `;
   }
 }
@@ -4721,35 +4918,45 @@ function turnMobileBookTo(targetWorkIdx, landingSide = 0) {
     syncMobile3DCameraPan(landingSide, 0.85);
   }
 
+  let turnFinished = false;
+  let turnSafetyTimer = null;
   const finishTurn = (e) => {
-    if (e.target !== mobileFlipSheet) return;
+    if (e && e.target !== mobileFlipSheet) return;
+    if (turnFinished) return;
+    turnFinished = true;
+    if (turnSafetyTimer) {
+      clearTimeout(turnSafetyTimer);
+      turnSafetyTimer = null;
+    }
     mobileFlipSheet.removeEventListener('animationend', finishTurn);
+
+    currentPageIdx = targetWorkIdx;
+    mobileSide = landingSide;
+
+    // Move already-rendered DOM nodes directly from mobileFlipBack -> zero re-decode or flicker!
+    if (direction === 'next') {
+      mobileLeftLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+      mobileLeftLeaf.replaceChildren(...mobileFlipBack.childNodes);
+      bindYoutubeFacades(mobileLeftLeaf);
+    } else {
+      mobileRightLeaf.style.setProperty('--theme-color', nextPage.themeColor);
+      mobileRightLeaf.replaceChildren(...mobileFlipBack.childNodes);
+      bindYoutubeFacades(mobileRightLeaf);
+      bindMobileDogEar(mobileRightLeaf);
+    }
+
     mobileFlipSheet.classList.remove('turning-next', 'turning-prev');
     mobileFlipFront.innerHTML = '';
     mobileFlipBack.innerHTML = '';
     mobilePanRig.classList.remove('pan-turn-pull');
     mobilePanTrack.classList.remove('turn-panning');
-
-    currentPageIdx = targetWorkIdx;
-    mobileSide = landingSide;
-
-    if (direction === 'next') {
-      mobileLeftLeaf.style.setProperty('--theme-color', nextPage.themeColor);
-      mobileLeftLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 0);
-      bindYoutubeFacades(mobileLeftLeaf);
-    } else {
-      mobileRightLeaf.style.setProperty('--theme-color', nextPage.themeColor);
-      mobileRightLeaf.innerHTML = buildMobileLeafInner(nb, targetWorkIdx, 1);
-      bindYoutubeFacades(mobileRightLeaf);
-      bindMobileDogEar(mobileRightLeaf);
-    }
-
     syncMobile3DCameraPan(mobileSide, 0);
     updateNotebookChrome();
     isFlipping = false;
   };
 
   mobileFlipSheet.addEventListener('animationend', finishTurn);
+  turnSafetyTimer = setTimeout(() => finishTurn(null), 780);
 }
 
 function stepMobileBook(delta) {
@@ -4777,9 +4984,7 @@ function updateNotebookChrome() {
   const isRightSide = (mobileSide === 1);
 
   document.documentElement.style.setProperty('--theme-color', page.themeColor);
-  nbHeaderTitle.textContent = isMobileStackedLayout()
-    ? `${nb.title} — ${currentPageIdx + 1}/${totalWorks} (${isRightSide ? '右' : '左'})`
-    : `${nb.title} — ${currentPageIdx + 1} / ${totalWorks}`;
+  nbHeaderTitle.textContent = `${nb.title}  ${currentPageIdx + 1}/${totalWorks}`;
 
   prevPageBtn.disabled = currentPageIdx === 0;
   nextPageBtn.disabled = currentPageIdx === totalWorks - 1;
@@ -4788,11 +4993,15 @@ function updateNotebookChrome() {
 
   mobilePrevBtn.disabled = (currentPageIdx === 0 && mobileSide === 0);
   mobileNextBtn.disabled = (currentPageIdx === totalWorks - 1 && mobileSide === 1);
-  mobilePrevBtn.innerHTML = isRightSide ? '&larr; 左ページ' : '&larr; 前をめくる';
-  mobileNextBtn.innerHTML = isRightSide ? '次をめくる &rarr;' : '右ページ &rarr;';
-  mobilePanStatus.textContent = nb.type === 'movie'
-    ? `${isRightSide ? '右ページ（動画）' : '左ページ（動画）'}  ${currentPageIdx + 1}/${totalWorks}`
-    : `${isRightSide ? '右ページ（図解・解説）' : '左ページ（写真・概要）'}  ${currentPageIdx + 1}/${totalWorks}`;
+  mobilePrevBtn.setAttribute('aria-label', isRightSide ? '左ページへ戻る' : '前の見開きをめくる');
+  mobileNextBtn.setAttribute('aria-label', isRightSide ? '次の見開きをめくる' : '右ページへ進む');
+
+  const leafNum = String(currentPageIdx * 2 + (isRightSide ? 2 : 1)).padStart(2, '0');
+  const totalLeaves = String(totalWorks * 2).padStart(2, '0');
+  const sideSr = nb.type === 'movie'
+    ? (isRightSide ? '右ページ（動画）' : '左ページ（動画）')
+    : (isRightSide ? '右ページ（図解・解説）' : '左ページ（写真・概要）');
+  mobilePanStatus.innerHTML = `${leafNum} / ${totalLeaves}<span class="sr-only"> ${sideSr}</span>`;
 
   if (currentPageIdx < totalWorks - 1) {
     flipGuideText.innerHTML = `Wheel or Click to Flip &rarr; (${currentPageIdx + 1} / ${totalWorks})`;
@@ -4878,28 +5087,39 @@ function flipToPage(targetIdx) {
     flipSheet.classList.add('flipping-prev');
   }
 
-  const finishFlip = () => {
+  let flipFinished = false;
+  let flipSafetyTimer = null;
+  const finishFlip = (e) => {
+    if (e && e.target !== flipSheet) return;
+    if (flipFinished) return;
+    flipFinished = true;
+    if (flipSafetyTimer) {
+      clearTimeout(flipSafetyTimer);
+      flipSafetyTimer = null;
+    }
     flipSheet.removeEventListener('animationend', finishFlip);
     currentPageIdx = targetIdx;
-    flipSheet.classList.remove('flipping-next', 'flipping-prev');
-    flipFront.innerHTML = '';
-    flipBack.innerHTML = '';
 
+    // Move already-rendered DOM nodes directly from flipBack -> zero image/video reload or flicker!
     if (direction === 'next') {
-      leftPageEl.innerHTML = nextMarkup.leftHTML;
+      leftPageEl.replaceChildren(...flipBack.childNodes);
       leftPageEl.scrollTop = 0;
       bindYoutubeFacades(leftPageEl);
     } else {
-      rightPageEl.innerHTML = nextMarkup.rightHTML;
+      rightPageEl.replaceChildren(...flipBack.childNodes);
       rightPageEl.scrollTop = 0;
       bindYoutubeFacades(rightPageEl);
     }
 
+    flipSheet.classList.remove('flipping-next', 'flipping-prev');
+    flipFront.innerHTML = '';
+    flipBack.innerHTML = '';
     updateNotebookChrome();
     isFlipping = false;
   };
 
   flipSheet.addEventListener('animationend', finishFlip);
+  flipSafetyTimer = setTimeout(() => finishFlip(null), 700);
 }
 
 function openTargetById(id, initialPageIdx = 0) {
@@ -4937,6 +5157,7 @@ function openTargetById(id, initialPageIdx = 0) {
 
   if (id === 'media' || id === 'mr' || id === 'movie') {
     const nb = NOTEBOOKS[id];
+    preloadNotebookMedia(nb);
     const safePageIdx = Math.max(0, Math.min(nb.pages.length - 1, initialPageIdx | 0));
     currentNotebookKey = id;
     currentPageIdx = safePageIdx;
@@ -4980,17 +5201,17 @@ function updateFullscreenButtonUI() {
   if (toggleFullscreenBtn) {
     toggleFullscreenBtn.classList.toggle('is-active', isNotebookFullscreen);
     toggleFullscreenBtn.setAttribute('aria-pressed', isNotebookFullscreen ? 'true' : 'false');
-    toggleFullscreenBtn.innerHTML = isNotebookFullscreen ? '&#x2715; 全画面解除' : '&#x26F6; 全画面';
+    toggleFullscreenBtn.setAttribute('aria-label', isNotebookFullscreen ? '全画面表示を解除' : '全画面表示にする');
+    toggleFullscreenBtn.title = isNotebookFullscreen ? '全画面解除 (F)' : '全画面表示 (F)';
+    toggleFullscreenBtn.innerHTML = isNotebookFullscreen
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg><span class="sr-only">全画面解除</span>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg><span class="sr-only">全画面表示</span>';
   }
   if (toggleProfileFullscreenBtn) {
     toggleProfileFullscreenBtn.setAttribute('aria-pressed', isProfileFullscreen ? 'true' : 'false');
+    toggleProfileFullscreenBtn.setAttribute('aria-label', isProfileFullscreen ? '元のサイズに戻す' : '全画面表示にする');
     toggleProfileFullscreenBtn.innerHTML = isProfileFullscreen ? '&#x2750;' : '&#x25A1;';
-    toggleProfileFullscreenBtn.title = isProfileFullscreen ? '元のサイズに戻す (F)' : '全画面表示を切り替え (F)';
-  }
-  if (toggleProfileFullscreenBarBtn) {
-    toggleProfileFullscreenBarBtn.classList.toggle('is-active', isProfileFullscreen);
-    toggleProfileFullscreenBarBtn.setAttribute('aria-pressed', isProfileFullscreen ? 'true' : 'false');
-    toggleProfileFullscreenBarBtn.innerHTML = isProfileFullscreen ? '&#x2715; 全画面解除' : '&#x26F6; 全画面';
+    toggleProfileFullscreenBtn.title = isProfileFullscreen ? '元のサイズに戻す (F)' : '全画面表示 (F)';
   }
 }
 
@@ -5184,45 +5405,53 @@ function openWorkPreviewWindow(bookId, pageIdx, side = 'left') {
   if (isMovie) {
     const ytId = extractYoutubeId(item.youtubeUrl);
     const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
-    const thumbImg = `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${item.title}" loading="lazy" onerror="this.style.display='none'">`;
+    const thumbImg = `<img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${item.title} の動画サムネイル" loading="lazy" onerror="this.style.display='none'">`;
     const metaItems = [];
-    if (item.publishDate) metaItems.push(`<span class="movie-meta-chip">公開日: ${item.publishDate}</span>`);
-    if (item.eventDate) metaItems.push(`<span class="movie-meta-chip">${item.eventDate}</span>`);
-    if (item.channel) metaItems.push(`<span class="movie-meta-chip">CH: ${item.channel}</span>`);
-    const metaStripHTML = metaItems.length ? `<div class="movie-meta-strip" style="margin-bottom:0">${metaItems.join('')}</div>` : '';
+    if (item.eventDate) {
+      const cleanDate = item.eventDate.replace(/\s*(開催|収録)\s*$/, '');
+      metaItems.push(`<span class="movie-meta-chip"><span class="sr-only">実施日 </span>${cleanDate}</span>`);
+    }
+    if (item.channel) {
+      metaItems.push(`<span class="movie-meta-chip"><span class="sr-only">チャンネル </span>${item.channel}</span>`);
+    }
+    const metaStripHTML = metaItems.length
+      ? `<div class="movie-meta-strip" style="margin-bottom:0">${metaItems.join('<span class="movie-meta-sep" aria-hidden="true">/</span>')}</div>`
+      : '';
+    const shortCat = formatShortCategory(item.categoryName || nb.title);
 
     workPreviewBody.innerHTML = `
-      <span class="win-subwindow-cat">${item.categoryName || nb.title}</span>
+      <span class="win-subwindow-cat" aria-label="カテゴリー: ${item.categoryName || nb.title}">${shortCat}</span>
       <div class="win-subwindow-title">${item.title}</div>
       <div class="win-subwindow-catch">${item.catch || ''}</div>
       ${metaStripHTML}
       <div class="movie-embed-16x9" data-yt-id="${ytId}" data-yt-title="${item.title}">
         <button type="button" class="yt-facade-btn" aria-label="${item.title} をYouTubeで再生">
           ${thumbImg}
-          <span class="yt-play-circle">
+          <span class="yt-play-circle" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
           </span>
         </button>
       </div>
-      <div class="win-subwindow-tags">${tagsHTML}</div>
-      <div style="font-size:0.78rem; text-align:right;"><a href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="color:${accent}; font-weight:700; text-decoration:none;">YouTubeで開く &#8599;</a></div>
+      <div class="win-subwindow-tags" aria-label="タグ">${tagsHTML}</div>
+      <div style="font-size:0.82rem; text-align:right;"><a href="${watchUrl}" target="_blank" rel="noopener noreferrer" aria-label="${item.title} をYouTubeで開く" style="color:${accent}; font-weight:700; text-decoration:none;">YouTube &#8599;</a></div>
     `;
     bindYoutubeFacades(workPreviewBody);
   } else {
     const thumbHTML = item.mainImg
       ? `<div class="win-subwindow-thumb">
-           <img src="${item.mainImg}" alt="${item.title}" loading="lazy"
-                onerror="this.outerHTML='<div class=\\'polaroid-fallback\\'><strong>${item.title}</strong><span>${item.categoryName || nb.title}</span></div>'">
+           <img src="${item.mainImg}" alt="${item.title} の作品写真" loading="lazy"
+                onerror="this.outerHTML='<div class=\\'polaroid-fallback\\' role=\\'img\\' aria-label=\\'${item.title} の作品写真\\'><strong>${item.title}</strong></div>'">
          </div>`
       : '';
+    const shortCat = formatShortCategory(item.categoryName || nb.title);
 
     workPreviewBody.innerHTML = `
-      <span class="win-subwindow-cat">${item.categoryName || nb.title}</span>
+      <span class="win-subwindow-cat" aria-label="カテゴリー: ${item.categoryName || nb.title}">${shortCat}</span>
       <div class="win-subwindow-title">${item.title}</div>
       <div class="win-subwindow-catch">${item.catch || ''}</div>
       ${thumbHTML}
-      <div class="win-subwindow-tags">${tagsHTML}</div>
-      <div class="win-subwindow-desc">${item.desc || ''}</div>
+      <div class="win-subwindow-tags" aria-label="タグ">${tagsHTML}</div>
+      <div class="win-subwindow-desc" aria-label="作品解説">${item.desc || ''}</div>
     `;
   }
 
