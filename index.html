@@ -734,6 +734,35 @@
     margin-top: 8px;
   }
 
+  .work-video-polaroid {
+    position: relative;
+    flex: 0 0 auto;
+    background: #fff;
+    padding: 10px 10px 30px;
+    border-radius: 0;
+    box-shadow: 0 8px 20px rgba(40, 30, 20, 0.22);
+    transform: rotate(0.6deg);
+    margin-top: 16px;
+  }
+
+  .work-video-polaroid .movie-embed-16x9 {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .work-video-polaroid .yt-play-circle {
+    width: 52px;
+    height: 52px;
+    background: var(--theme-color, #4f46e5);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.4);
+  }
+
+  .work-video-polaroid .yt-facade-btn:hover .yt-play-circle {
+    background: var(--theme-color, #4f46e5);
+    filter: brightness(1.1);
+  }
+
   .movie-embed-16x9 {
     position: relative;
     width: 100%;
@@ -2359,12 +2388,38 @@
     transform: rotate(-0.6deg);
   }
 
-  #notebookOverlay.is-fullscreen .movie-embed-16x9 {
+  #notebookOverlay.is-fullscreen .movie-polaroid .movie-embed-16x9 {
     flex: 1;
     width: 100%;
     height: 100%;
     min-height: 180px;
     aspect-ratio: auto;
+  }
+
+  #notebookOverlay.is-fullscreen .work-video-polaroid {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 14px 14px 40px;
+    margin-top: 20px;
+    transform: rotate(0.4deg);
+  }
+
+  #notebookOverlay.is-fullscreen .work-video-polaroid .movie-embed-16x9 {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  #notebookOverlay.is-fullscreen .work-video-polaroid .yt-play-circle {
+    width: 68px;
+    height: 68px;
+  }
+
+  #notebookOverlay.is-fullscreen .work-video-polaroid .yt-play-circle svg {
+    width: 28px;
+    height: 28px;
   }
 
   #notebookOverlay.is-fullscreen .yt-play-circle {
@@ -2407,6 +2462,11 @@
     font-size: clamp(1.1rem, 1.26vw, 1.34rem);
     line-height: 1.85;
     overflow-y: auto;
+  }
+
+  #notebookOverlay.is-fullscreen .paper-desc-box.has-work-video {
+    flex: 0 0 auto;
+    overflow-y: visible;
   }
 
   #notebookOverlay.is-fullscreen .mobile-pan-bar {
@@ -2544,8 +2604,7 @@
         <a class="vr-primary-link" href="https://example.com/vr-portfolio" target="_blank" rel="noopener noreferrer" aria-label="VRポートフォリオ空間を別タブで開く">
           VR空間を開く &#8599;
         </a>
-        <!-- ★卒業研究アンケート（Googleフォーム等）のURLに差し替えてください -->
-        <a class="vr-secondary-link" href="https://example.com/graduation-survey" target="_blank" rel="noopener noreferrer" aria-label="卒業研究の比較評価アンケートを別タブで開く">
+        <a class="vr-secondary-link" href="https://forms.cloud.microsoft/r/VgiCGw2dSg" target="_blank" rel="noopener noreferrer" aria-label="卒業制作に関するアンケート（Webポートフォリオ版）を別タブで開く">
           アンケートへ回答 &#8599;
         </a>
       </div>
@@ -2712,7 +2771,8 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / 空間・視覚の拡張",
         catch: "透明スクリーンと壁の間に入り、海の中で魚と写真が撮れる参加型空間演出",
         mainImg: "image/work01_main.jpg",
-        subImg: "image/work01_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/U93zSkQBljg",
         tags: ["#ポリッドスクリーン", "#空間演出", "#参加型アート", "#キッズ向け"],
         step1: "スクリーンと壁の間に入る・魚を描く",
         step2: "透明膜(ポリッド)と壁面への多重投影",
@@ -2725,7 +2785,7 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / 空間・視覚の拡張",
         catch: "短時間でも季節の没入体験ができる、オープンキャンパス向け多重投影スポット",
         mainImg: "image/work02_main.jpg",
-        subImg: "image/work02_sub.jpg",
+        subImg: "",
         tags: ["#ポリッドスクリーン", "#オープンキャンパス", "#空間演出", "#シーズナル"],
         step1: "笹や天の川の映像レイヤーの中に入る",
         step2: "ポリッドスクリーンへの七夕素材投影",
@@ -2738,7 +2798,8 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / 空間・視覚の拡張",
         catch: "デュアルモニター×小型透明スクリーンで、推しのグッズにエフェクトを重ねる卓上装置",
         mainImg: "image/work03_main.jpg",
-        subImg: "image/work03_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/EgySvTgPSBg",
         tags: ["#小型ポリッドスクリーン", "#デュアルモニター", "#推し活", "#プロダクト設計"],
         step1: "モニターと透明スクリーンの間にグッズを置く",
         step2: "前後2画面の映像レイヤー合成",
@@ -2751,7 +2812,7 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / 音声×錯視",
         catch: "声の大きさに連動して花火が打ち上がり、八の字モニターの錯視で奥行きを生む作品",
         mainImg: "image/work04_main.jpg",
-        subImg: "image/work04_sub.jpg",
+        subImg: "",
         tags: ["#TouchDesigner", "#音声入力", "#錯視ディスプレイ", "#視覚トリック"],
         step1: "マイクに向かって声を出す・叫ぶ",
         step2: "TouchDesignerで音量を解析し花火を生成",
@@ -2764,7 +2825,8 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / フィジカル連動",
         catch: "透明台の下のカメラで造形物のQR座標を読み取り、壁の動物たちと連動させる体験",
         mainImg: "image/work05_main.jpg",
-        subImg: "image/work05_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/H3zLx0lUO1o",
         tags: ["#画像認識", "#QRトラッキング", "#フィジカル連携", "#プロジェクション"],
         step1: "透明な台の上で動物の造形物を動かす",
         step2: "台の下のカメラが底面のQR座標をリアルタイム認識",
@@ -2777,7 +2839,8 @@ const NOTEBOOKS = {
         categoryName: "メディアアート / 身体トラッキング",
         catch: "カメラ映像の自分とVIVEトラッカーが連動し、画面上から降るアイスを集める体感ゲーム",
         mainImg: "image/work06_main.jpg",
-        subImg: "image/work06_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/N4YAE_2hWhE",
         tags: ["#VIVEトラッカー", "#体感覚ゲーム", "#カメラ連動", "#プロジェクション"],
         step1: "トラッカーを持って壁の映像の前で左右に動く",
         step2: "カメラ映像の自分とVIVEの空間座標を同期",
@@ -2800,7 +2863,8 @@ const NOTEBOOKS = {
         categoryName: "Quest3 / ハンドトラッキング",
         catch: "現実の部屋に空からプレゼントが降り、片手で掴んで両手で叩くと中身が飛び出すMR体験",
         mainImg: "image/work07_main.jpg",
-        subImg: "image/work07_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/zTZEn_WNp58",
         tags: ["#MetaQuest3", "#MR", "#ハンドトラッキング", "#物理インタラクション"],
         step1: "落ちてきた箱を片手で掴み、両手でパンッと叩く",
         step2: "Quest 3のパススルーとハンドトラッキング認識",
@@ -2813,7 +2877,8 @@ const NOTEBOOKS = {
         categoryName: "Quest3 / ジェスチャー空間切替",
         catch: "手を叩くジェスチャーを合図に、現実の部屋から360度実写の竪穴住居へ瞬間移動するMR",
         mainImg: "image/work08_main.jpg",
-        subImg: "image/work08_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/U_0Hv4qZVy0",
         tags: ["#MetaQuest3", "#MR", "#360度映像", "#ジェスチャー操作"],
         step1: "現実空間が見えている状態で「手を叩く」",
         step2: "クラップ動作（両手の接触）をトリガー認識",
@@ -2826,7 +2891,8 @@ const NOTEBOOKS = {
         categoryName: "Quest3 / 顔認識コミュニケーション",
         catch: "Quest 3のカメラ越しに見た相手の顔に、リアルタイムでジャガイモが追尾するユーモアMR",
         mainImg: "image/work09_main.jpg",
-        subImg: "image/work09_sub.jpg",
+        subImg: "",
+        youtubeUrl: "https://www.youtube.com/embed/2fkBxcLc_D4",
         tags: ["#MetaQuest3", "#MR", "#顔認識・追尾", "#ユーモア"],
         step1: "Quest 3をかぶって目の前の人物を見る",
         step2: "カメラ映像から人物の顔位置をリアルタイム検出",
@@ -4371,6 +4437,12 @@ function preloadNotebookMedia(nb) {
     } else {
       if (p.mainImg) preloadImageTracked(p.mainImg);
       if (p.subImg) preloadImageTracked(p.subImg);
+      if (p.youtubeUrl) {
+        const id = extractYoutubeId(p.youtubeUrl);
+        if (id && !/^DUMMY_/i.test(id)) {
+          preloadImageTracked(`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`);
+        }
+      }
     }
   });
 }
@@ -4475,6 +4547,24 @@ function buildPageMarkup(notebook, page) {
       </div>
     `;
 
+  const ytId = page.youtubeUrl ? extractYoutubeId(page.youtubeUrl) : '';
+  const videoBlockHTML = ytId
+    ? `
+    <h3 class="sr-only">体験動画</h3>
+    <div class="work-video-polaroid">
+      <span class="masking-tape" aria-hidden="true"></span>
+      <div class="movie-embed-16x9" data-yt-id="${ytId}" data-yt-title="${page.title}">
+        <button type="button" class="yt-facade-btn" aria-label="${page.title} の動画をYouTubeで再生">
+          <img class="yt-facade-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" alt="${page.title} の動画サムネイル" decoding="sync" onerror="this.style.display='none'">
+          <span class="yt-play-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+          </span>
+        </button>
+      </div>
+      <div class="polaroid-caption"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}" target="_blank" rel="noopener noreferrer" aria-label="${page.title} をYouTubeで開く">YouTube &#8599;</a></div>
+    </div>`
+    : '';
+
   const rightHTML = `
     <h3 class="sr-only">体験・制作の3ステップ</h3>
     <div class="step-flow-list" aria-label="体験・制作の流れ">
@@ -4493,7 +4583,8 @@ function buildPageMarkup(notebook, page) {
     </div>
 
     <h3 class="sr-only">作品解説</h3>
-    <div class="paper-desc-box" aria-label="作品解説">${page.desc}</div>
+    <div class="paper-desc-box${ytId ? ' has-work-video' : ''}" aria-label="作品解説">${page.desc}</div>
+    ${videoBlockHTML}
   `;
 
   return { leftHTML, rightHTML };
